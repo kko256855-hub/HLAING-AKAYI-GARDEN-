@@ -346,7 +346,7 @@
         <span id="roleBadge" class="badge">Member</span>
       </div>
       <div class="row-wrap">
-        <span id="dbStatusBadge" class="badge owner">DB Ready</span>
+        <span id="dbStatusBadge" class="badge owner">Cloud + DB ✓</span>
         <button class="btn-sm" onclick="openPage('settings')">⚙ Settings</button>
       </div>
     </div>
@@ -467,14 +467,14 @@
       <div class="card">
         <div class="row">
           <h3 style="font-size: 16px;">☁ အများအမြင် Cloud Database (Firebase)</h3>
-          <span id="cloudConnBadge" class="badge warn">Local Only</span>
+          <span id="cloudConnBadge" class="badge owner">Cloud Connected</span>
         </div>
         <p class="muted" style="margin-top: 4px;">
-          Firebase Realtime Database URL ကို ထည့်သွင်းထားလျှင် ဖုန်းအားလုံးက တင်သမျှ Post/Chat/Active Status ကို အများအမြင် မြင်ရပါမည်။
+          Firebase Realtime Database ကို အလိုအလျောက် ချိတ်ဆက်ထားပါသည်။ ဖုန်းအားလုံးက တင်သမျှ Post/Chat/Active Status ကို အများအမြင် မြင်ရပါမည်။
         </p>
         <div style="margin-top: 10px;">
-          <label class="muted">Firebase Database URL (ဥပမာ - https://your-project-default-rtdb.firebaseio.com)</label>
-          <input id="firebaseDbUrlInput" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" style="margin-top: 4px;" />
+          <label class="muted">Firebase Database URL</label>
+          <input id="firebaseDbUrlInput" type="text" placeholder="https://your-project-default-rtdb.firebasedatabase.app" style="margin-top: 4px;" />
         </div>
         <div style="margin-top: 10px;">
           <label class="muted">Firebase Web API Key (Optional)</label>
@@ -533,22 +533,22 @@
       <div class="card">
         <h3 style="font-size: 16px;">🔐 Owner အစစ်အမှန် စနစ် & ခွင့်တောင်းစာရင်း</h3>
         <p class="muted" style="margin-top: 4px;">
-          သတ်မှတ်ထားသော Owner Secret Key / PIN မှန်ကန်သူသာ Owner အဖြစ် ဝင်ရောက်နိုင်ပါမည်။ (မူလ Owner Key: <code>MS-OWNER-2026</code>)
+          သတ်မှတ်ထားသော Owner Password / PIN မှန်ကန်သူသာ Owner အဖြစ် ဝင်ရောက်နိုင်ပါမည်။
         </p>
 
         <div style="margin-top: 10px;">
-          <label class="muted">Owner Secret Key / PIN</label>
+          <label class="muted">Owner Password / PIN ထည့်ရန်</label>
           <div class="row" style="margin-top: 6px;">
-            <input id="ownerPinInput" type="password" placeholder="Owner Key (MS-OWNER-2026)" />
+            <input id="ownerPinInput" type="password" placeholder="Owner Password ထည့်ပါ..." autocomplete="off" />
             <button id="ownerToggleBtn" class="btn-ok btn-sm" onclick="toggleOwnerAccess()">Owner ဝင်မယ်</button>
           </div>
         </div>
 
         <div id="ownerSecretChangeBox" style="display:none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
-          <label class="muted">Owner Secret Key အသစ် ပြောင်းရန် (Owner သာလျှင်)</label>
+          <label class="muted">Owner Password အသစ် သတ်မှတ်ရန် (Owner သာလျှင်)</label>
           <div class="row" style="margin-top: 6px;">
-            <input id="newOwnerKeyInput" type="text" placeholder="New Secret Key" />
-            <button class="btn-warn btn-sm" onclick="changeOwnerSecretKey()">Key ပြောင်းမယ်</button>
+            <input id="newOwnerKeyInput" type="password" placeholder="Password အသစ် ရိုက်ထည့်ပါ..." autocomplete="off" />
+            <button class="btn-warn btn-sm" onclick="changeOwnerSecretKey()">Password ပြောင်းမယ်</button>
           </div>
         </div>
 
@@ -648,6 +648,10 @@
   </nav>
 
   <script>
+    const DEFAULT_CLOUD_DB_URL = "https://my-school-projects-2d389-default-rtdb.asia-southeast1.firebasedatabase.app";
+    // ကိုယ်ပိုင် Owner Password ပြောင်းလိုပါက အောက်ပါစာသားနေရာတွင် မိမိစိတ်ကြိုက် Password ပြောင်းရေးနိုင်ပါသည်
+    const DEFAULT_OWNER_SECRET = "MS-OWNER-2026";
+
     const IDB_NAME = "MySchool_Persistent_DB";
     const IDB_VERSION = 2;
     const STORE_META = "app_meta";
@@ -741,13 +745,13 @@
       theme: "dark",
       websiteUrl: "https://kko256855-hub.github.io/HLAING-AKAYI-GARDEN-/",
       cloud: {
-        dbUrl: "",
+        dbUrl: DEFAULT_CLOUD_DB_URL,
         apiKey: ""
       },
       userId: "",
       activeStatusOn: true,
-      ownerSecretHash: "", // Set on init from default secret
-      isOwner: false, // Must authenticate with Owner Key to become true Owner
+      ownerSecretHash: "",
+      isOwner: false,
       grantedUsers: [],
       friends: [],
       friendRequests: [],
@@ -875,7 +879,6 @@
         let changed = false;
 
         if (Array.isArray(remotePosts)) {
-          const privateLocal = (appData.posts || []).filter(p => p.visibility === "private" && p.authorId === appData.userId);
           const mergedMap = new Map();
           for (const rp of remotePosts) {
             if (rp && rp.id) mergedMap.set(rp.id, rp);
@@ -946,11 +949,16 @@
           };
         }
 
+        // Auto-apply Default Cloud URL if empty
+        if (!appData.cloud || !appData.cloud.dbUrl) {
+          appData.cloud = { ...(appData.cloud || {}), dbUrl: DEFAULT_CLOUD_DB_URL };
+        }
+
         if (!appData.userId) {
           appData.userId = generateUserId();
         }
         if (!appData.ownerSecretHash) {
-          appData.ownerSecretHash = await hashSecret("MS-OWNER-2026");
+          appData.ownerSecretHash = await hashSecret(DEFAULT_OWNER_SECRET);
         }
 
         await saveData(false);
@@ -1221,739 +1229,3 @@
         btn.disabled = false;
         btn.textContent = "တင်မယ်";
       }
-    }
-
-    async function requestUploadPermission() {
-      if (canCurrentUserUpload()) {
-        alert("သင်သည် Post / Video တင်ခွင့် ရရှိပြီးသား ဖြစ်ပါသည်။");
-        return;
-      }
-      const requesterName = (appData.profile.name || "").trim() || appData.userId;
-      const exists = appData.permissionRequests.some(
-        r => (r.userId === appData.userId || r.name === requesterName) && r.status === "pending"
-      );
-      if (!exists) {
-        appData.permissionRequests.push({
-          id: "req_" + Date.now(),
-          userId: appData.userId,
-          name: requesterName,
-          status: "pending",
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
-        await saveData(true);
-        renderPermissionRequests();
-      }
-      alert("Owner ဆီ ခွင့်တောင်းစာ ပို့ပြီးပါပြီ။");
-    }
-
-    async function approvePermission(reqId) {
-      if (!appData.isOwner) {
-        alert("Owner Key ဖြင့် Owner ဝင်ထားမှ ခွင့်ပြုနိုင်ပါမည်။");
-        return;
-      }
-      const req = appData.permissionRequests.find(r => r.id === reqId);
-      if (req) {
-        req.status = "approved";
-        if (req.userId && !appData.grantedUsers.includes(req.userId)) {
-          appData.grantedUsers.push(req.userId);
-        }
-        if (req.name && !appData.grantedUsers.includes(req.name)) {
-          appData.grantedUsers.push(req.name);
-        }
-        await saveData(true);
-        await renderEverything();
-      }
-    }
-
-    async function denyPermission(reqId) {
-      if (!appData.isOwner) {
-        alert("Owner ဝင်ထားရပါမည်။");
-        return;
-      }
-      appData.permissionRequests = appData.permissionRequests.filter(r => r.id !== reqId);
-      await saveData(true);
-      renderPermissionRequests();
-    }
-
-    async function sendFriendRequest() {
-      const inp = document.getElementById("friendTargetInput");
-      const target = (inp.value || "").trim();
-      if (!target) {
-        alert("Friend User ID သို့မဟုတ် အမည် ထည့်ပါ။");
-        return;
-      }
-      if (target === appData.userId) {
-        alert("မိမိ User ID ကို ထည့်၍ မရပါ။");
-        return;
-      }
-      const alreadyFriend = (appData.friends || []).some(f => f.id === target || f.name === target);
-      if (alreadyFriend) {
-        alert("Friends စာရင်းထဲ ရှိပြီးသား ဖြစ်ပါသည်။");
-        return;
-      }
-      appData.friends.push({
-        id: target,
-        name: target,
-        addedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      inp.value = "";
-      await saveData(false);
-      renderFriendsSection();
-      alert(`${target} ကို Friend အဖြစ် ထည့်သွင်းပြီးပါပြီ။`);
-    }
-
-    async function acceptFriendRequest(reqId) {
-      const idx = (appData.friendRequests || []).findIndex(r => r.id === reqId);
-      if (idx === -1) return;
-      const req = appData.friendRequests[idx];
-      appData.friendRequests.splice(idx, 1);
-      if (!appData.friends.some(f => f.id === req.fromId)) {
-        appData.friends.push({
-          id: req.fromId,
-          name: req.fromName || req.fromId,
-          addedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
-      }
-      await saveData(false);
-      renderFriendsSection();
-    }
-
-    async function declineFriendRequest(reqId) {
-      appData.friendRequests = (appData.friendRequests || []).filter(r => r.id !== reqId);
-      await saveData(false);
-      renderFriendsSection();
-    }
-
-    async function removeFriend(friendId) {
-      appData.friends = (appData.friends || []).filter(f => f.id !== friendId);
-      await saveData(false);
-      renderFriendsSection();
-    }
-
-    async function toggleActiveStatus() {
-      appData.activeStatusOn = !appData.activeStatusOn;
-      await saveData(false);
-      await pushPresenceToCloud();
-      renderActiveStatusUI();
-    }
-
-    async function toggleFeaturedReaction(kind) {
-      if (kind === "like") {
-        appData.featuredLiked = !appData.featuredLiked;
-        appData.featuredLikes += appData.featuredLiked ? 1 : -1;
-      } else {
-        appData.featuredHearted = !appData.featuredHearted;
-        appData.featuredHearts += appData.featuredHearted ? 1 : -1;
-      }
-      await saveData(false);
-      renderFeaturedReactions();
-    }
-
-    async function togglePostReaction(postId, kind) {
-      const p = appData.posts.find(item => item.id === postId);
-      if (!p) return;
-      if (kind === "like") {
-        p.liked = !p.liked;
-        p.likes += p.liked ? 1 : -1;
-      } else {
-        p.hearted = !p.hearted;
-        p.hearts += p.hearted ? 1 : -1;
-      }
-      await saveData(true);
-      await renderPosts();
-    }
-
-    async function deletePost(postId) {
-      const target = appData.posts.find(p => p.id === postId);
-      const isAuthor = target && target.authorId === appData.userId;
-      if (!appData.isOwner && !isAuthor) {
-        alert("Owner သို့မဟုတ် တင်ခဲ့သူသာ Post ဖျက်နိုင်ပါသည်။");
-        return;
-      }
-      if (target && target.mediaId) {
-        await idbDelete(STORE_MEDIA, target.mediaId);
-        if (objectUrlCache.has(target.mediaId)) {
-          URL.revokeObjectURL(objectUrlCache.get(target.mediaId));
-          objectUrlCache.delete(target.mediaId);
-        }
-      }
-      appData.posts = appData.posts.filter(p => p.id !== postId);
-      await saveData(true);
-      await renderPosts();
-    }
-
-    async function addPostComment(postId) {
-      const inp = document.getElementById("cmt_input_" + postId);
-      if (!inp) return;
-      const text = inp.value.trim();
-      if (!text) return;
-      const p = appData.posts.find(item => item.id === postId);
-      if (!p) return;
-      p.comments.push({
-        author: appData.profile.name || appData.userId || "Member",
-        text
-      });
-      inp.value = "";
-      await saveData(true);
-      await renderPosts();
-    }
-
-    async function sendChatMessage() {
-      const inp = document.getElementById("chatTextInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      appData.chats.push({
-        id: "ch_" + Date.now(),
-        sender: appData.profile.name || appData.userId || "Member",
-        senderId: appData.userId,
-        text,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      inp.value = "";
-      await saveData(true);
-      renderChat();
-    }
-
-    async function startLiveCam() {
-      try {
-        if (camStream) stopLiveCam();
-        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        document.getElementById("liveVideoEl").srcObject = camStream;
-      } catch (e) {
-        alert("Camera/Microphone ဖွင့်မရပါ။ App/Browser Permission တွင် ခွင့်ပြုပေးပါ။");
-      }
-    }
-
-    function stopLiveCam() {
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
-      document.getElementById("liveVideoEl").srcObject = null;
-    }
-
-    async function toggleLiveFlag() {
-      appData.isLive = !appData.isLive;
-      await saveData(false);
-      renderLiveStatus();
-    }
-
-    async function toggleVoiceRecord() {
-      const recBtn = document.getElementById("recBtn");
-      const recStatus = document.getElementById("recStatus");
-
-      if (!isRecording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioChunks = [];
-          const options = {};
-          if (window.MediaRecorder && MediaRecorder.isTypeSupported("audio/webm")) {
-            options.mimeType = "audio/webm";
-          }
-          mediaRecorder = new MediaRecorder(stream, options);
-          mediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) audioChunks.push(e.data);
-          };
-          mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop());
-            const mime = mediaRecorder.mimeType || "audio/webm";
-            const blob = new Blob(audioChunks, { type: mime });
-            const mediaId = "voice_" + Date.now();
-            await idbPut(STORE_MEDIA, mediaId, blob);
-            objectUrlCache.set(mediaId, URL.createObjectURL(blob));
-
-            appData.voices.unshift({
-              id: "v_" + Date.now(),
-              sender: appData.profile.name || "Member",
-              mediaId,
-              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-            });
-            await saveData(false);
-            await renderVoices();
-          };
-          mediaRecorder.start();
-          isRecording = true;
-          recBtn.textContent = "⏹ အသံသွင်းရပ်မယ်";
-          recStatus.textContent = "အသံသွင်းနေသည်...";
-        } catch (err) {
-          alert("Microphone ခွင့်ပြုချက် လိုအပ်ပါသည်။");
-        }
-      } else {
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-          mediaRecorder.stop();
-        }
-        isRecording = false;
-        recBtn.textContent = "🎤 အသံသွင်းမယ်";
-        recStatus.textContent = "အသင့်ရှိသည်";
-      }
-    }
-
-    async function saveCloudConfig() {
-      const dbUrl = (document.getElementById("firebaseDbUrlInput").value || "").trim();
-      const apiKey = (document.getElementById("firebaseApiKeyInput").value || "").trim();
-      appData.cloud = { dbUrl, apiKey };
-      await saveData(false);
-      startCloudPolling();
-      await pushPresenceToCloud();
-      await renderEverything();
-      alert(dbUrl ? "Cloud Database URL သိမ်းပြီး ချိတ်ဆက်လိုက်ပါပြီ!" : "Local Mode သို့ ပြောင်းလိုက်ပါပြီ။");
-    }
-
-    async function saveWebsiteUrl() {
-      appData.websiteUrl = document.getElementById("websiteUrlInput").value.trim();
-      await saveData(false);
-      renderSettingsInputs();
-      alert("Website လိပ်စာ သိမ်းပြီးပါပြီ။");
-    }
-
-    async function toggleThemeMode() {
-      appData.theme = appData.theme === "dark" ? "light" : "dark";
-      await saveData(false);
-      applyTheme();
-    }
-
-    function applyTheme() {
-      document.documentElement.setAttribute("data-theme", appData.theme);
-      const lbl = document.getElementById("themeLabel");
-      if (lbl) lbl.textContent = appData.theme === "dark" ? "Dark Mode (အမှောင်)" : "Light Mode (အလင်း)";
-    }
-
-    async function saveProfileInfo() {
-      const name = document.getElementById("profileNameInput").value.trim();
-      const bio = document.getElementById("profileBioInput").value.trim();
-      if (name) appData.profile.name = name;
-      appData.profile.bio = bio;
-      await saveData(false);
-      await pushPresenceToCloud();
-      await renderEverything();
-      alert("ကိုယ်ရေးအချက်အလက် သိမ်းပြီးပါပြီ။");
-    }
-
-    async function toggleOwnerAccess() {
-      if (appData.isOwner) {
-        appData.isOwner = false;
-        await saveData(false);
-        await renderEverything();
-        alert("Owner Mode မှ ထွက်လိုက်ပါပြီ။");
-        return;
-      }
-      const secret = (document.getElementById("ownerPinInput").value || "").trim();
-      if (!secret) {
-        alert("Owner Secret Key / PIN ထည့်ပါ။");
-        return;
-      }
-      const inputHash = await hashSecret(secret);
-      if (inputHash === appData.ownerSecretHash) {
-        appData.isOwner = true;
-        document.getElementById("ownerPinInput").value = "";
-        await saveData(false);
-        await renderEverything();
-        alert("Owner အစစ်အမှန် အတည်ပြုပြီး Owner Mode ဖွင့်လိုက်ပါပြီ!");
-      } else {
-        alert("Owner Key မှားယွင်းနေပါသည်။");
-      }
-    }
-
-    async function changeOwnerSecretKey() {
-      if (!appData.isOwner) {
-        alert("Owner သာလျှင် Owner Key ကို ပြောင်းလဲနိုင်ပါသည်။");
-        return;
-      }
-      const nextKey = (document.getElementById("newOwnerKeyInput").value || "").trim();
-      if (nextKey.length < 4) {
-        alert("Key အသစ်သည် အနည်းဆုံး စာလုံး ၄ လုံး ရှိရပါမည်။");
-        return;
-      }
-      appData.ownerSecretHash = await hashSecret(nextKey);
-      document.getElementById("newOwnerKeyInput").value = "";
-      await saveData(false);
-      alert("Owner Secret Key အသစ် ပြောင်းပြီးပါပြီ။");
-    }
-
-    async function updateDbStats() {
-      const el = document.getElementById("dbStatsText");
-      if (!el) return;
-      const keys = await idbGetAllMediaKeys();
-      el.textContent = `သိမ်းဆည်းထားသော Post စုစုပေါင်း: ${appData.posts.length} ခု | Media ဖိုင်များ: ${keys.length} ဖိုင် | User ID: ${appData.userId}`;
-    }
-
-    function exportDatabaseFile() {
-      const safeData = structuredClone(appData);
-      delete safeData.ownerSecretHash;
-      const backupObj = {
-        exportedAt: new Date().toISOString(),
-        app: "MySchool",
-        data: safeData
-      };
-      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "MySchool_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    async function importDatabaseFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (parsed && parsed.data && Array.isArray(parsed.data.posts)) {
-          const prevHash = appData.ownerSecretHash;
-          appData = { ...structuredClone(initialData), ...parsed.data, ownerSecretHash: prevHash };
-          await saveData(false);
-          await renderEverything();
-          alert("Backup ဖိုင်မှ ဒေတာများ ပြန်သွင်းပြီးပါပြီ!");
-        } else {
-          alert("Backup ဖိုင် ပုံစံ မှားယွင်းနေပါသည်။");
-        }
-      } catch (e) {
-        alert("ဖိုင်ဖတ်မရပါ: " + e.message);
-      }
-    }
-
-    function visibilityLabel(vis) {
-      if (vis === "private") return "🔒 တစ်ဦးတည်း";
-      if (vis === "friends") return "👥 သူငယ်ချင်းများ";
-      return "🌍 အများအမြင်";
-    }
-
-    function renderFeaturedReactions() {
-      const likeBtn = document.getElementById("topLikeBtn");
-      const heartBtn = document.getElementById("topHeartBtn");
-      document.getElementById("topLikeCount").textContent = appData.featuredLikes;
-      document.getElementById("topHeartCount").textContent = appData.featuredHearts;
-      likeBtn.classList.toggle("liked", appData.featuredLiked);
-      heartBtn.classList.toggle("liked", appData.featuredHearted);
-    }
-
-    async function renderSinglePostHtml(p) {
-      let mediaHtml = "";
-      const src = await getMediaObjectUrl(p.mediaId, p.mediaDataUrl || "");
-      if (src) {
-        if (p.mediaType === "image") {
-          mediaHtml = `<div class="media-frame"><img src="${src}" alt="Post image" /></div>`;
-        } else if (p.mediaType === "video") {
-          mediaHtml = `
-            <div class="media-frame"><video src="${src}" controls playsinline preload="metadata"></video></div>
-            ${p.durationSec ? `<span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>` : ""}
-          `;
-        }
-      } else if (p.mediaId || p.mediaType === "video" || p.mediaType === "image") {
-        mediaHtml = `<p class="muted" style="margin-top:8px;">📎 Media ဖိုင်ကို မူလစက်တွင် သိမ်းထားသည် (Cloud တွင် Media Link/URL ထည့်သွင်းနိုင်သည်)</p>`;
-      }
-
-      const commentsHtml = (p.comments || []).map(c =>
-        `<div class="comment-item"><strong>${esc(c.author)}:</strong> ${esc(c.text)}</div>`
-      ).join("");
-
-      const canDelete = appData.isOwner || (p.authorId && p.authorId === appData.userId);
-
-      return `
-        <article class="card" style="margin-bottom: 10px;">
-          <div class="row">
-            <div>
-              <strong>${esc(p.author)}</strong>
-              <span class="badge">${esc(p.category)}</span>
-              <span class="badge">${visibilityLabel(p.visibility || "public")}</span>
-              <div class="muted">${esc(p.time)} • ခေါင်းစဉ်: ${esc(p.topic || "အထွေထွေ")}</div>
-            </div>
-            ${canDelete ? `<button class="btn-sm" onclick="deletePost('${p.id}')">🗑 ဖျက်</button>` : ""}
-          </div>
-          ${p.desc ? `<p style="margin-top: 10px; line-height: 1.5;">${esc(p.desc)}</p>` : ""}
-          ${mediaHtml}
-
-          <div class="row-wrap" style="margin-top: 10px;">
-            <button class="btn-sm ${p.liked ? "btn-primary" : ""}" onclick="togglePostReaction('${p.id}', 'like')">👍 Like (${p.likes || 0})</button>
-            <button class="btn-sm btn-heart ${p.hearted ? "liked" : ""}" onclick="togglePostReaction('${p.id}', 'heart')">❤ Heart (${p.hearts || 0})</button>
-          </div>
-
-          <div class="comment-box">
-            <div class="muted" style="margin-bottom: 6px;">💬 Comment များ (${(p.comments || []).length})</div>
-            ${commentsHtml}
-            <div class="row" style="margin-top: 6px;">
-              <input id="cmt_input_${p.id}" type="text" placeholder="Comment ရေးပါ..." onkeydown="if(event.key==='Enter') addPostComment('${p.id}')" />
-              <button class="btn-sm btn-primary" onclick="addPostComment('${p.id}')">ပို့</button>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    async function renderPosts() {
-      const box = document.getElementById("postsContainer");
-      const query = (document.getElementById("topicSearchInput")?.value || "").trim().toLowerCase();
-
-      let list = (appData.posts || []).filter(canViewPost);
-
-      if (activeCategory !== "All") {
-        list = list.filter(p => p.category === activeCategory);
-      }
-
-      if (query) {
-        list = list.filter(p =>
-          (p.topic || "").toLowerCase().includes(query) ||
-          (p.desc || "").toLowerCase().includes(query) ||
-          (p.author || "").toLowerCase().includes(query)
-        );
-      }
-
-      if (!list.length) {
-        box.innerHTML = `<div class="card"><p class="muted">ကိုက်ညီသော Post / Video မရှိသေးပါ။</p></div>`;
-        return;
-      }
-
-      if (feedViewMode === "timeline") {
-        const htmlParts = await Promise.all(list.map(p => renderSinglePostHtml(p)));
-        box.innerHTML = htmlParts.join("");
-        return;
-      }
-
-      const groups = new Map();
-      for (const p of list) {
-        const catPart = p.category || "အထွေထွေ";
-        const topicPart = (p.topic || "အထွေထွေ ခေါင်းစဉ်").trim();
-        const groupKey = `${catPart}||${topicPart}`;
-        if (!groups.has(groupKey)) {
-          groups.set(groupKey, { category: catPart, topic: topicPart, items: [] });
-        }
-        groups.get(groupKey).items.push(p);
-      }
-
-      const groupCards = [];
-      for (const [groupKey, groupObj] of groups.entries()) {
-        const isOpen = expandedTopics.has(groupKey) || Boolean(query);
-        const videoCount = groupObj.items.filter(i => i.mediaType === "video").length;
-
-        let innerHtml = "";
-        if (isOpen) {
-          const itemHtmls = await Promise.all(groupObj.items.map(p => renderSinglePostHtml(p)));
-          innerHtml = `<div class="topic-items">${itemHtmls.join("")}</div>`;
-        }
-
-        groupCards.push(`
-          <section class="topic-group-card">
-            <div class="topic-header" data-group-key="${esc(groupKey)}" onclick="toggleTopicGroupByEl(this)">
-              <div>
-                <div class="topic-title-text">📌 ${esc(groupObj.topic)}</div>
-                <div class="muted" style="margin-top: 3px;">
-                  စုစုပေါင်း ${groupObj.items.length} ခု ${videoCount ? `• 🎬 Video ${videoCount} ခု` : ""} • ကဏ္ဍ: ${esc(groupObj.category)}
-                </div>
-              </div>
-              <button class="btn-sm ${isOpen ? "btn-primary" : ""}">${isOpen ? "▲ ပိတ်မယ်" : "▼ ဖွင့်ကြည့်မယ်"}</button>
-            </div>
-            ${innerHtml}
-          </section>
-        `);
-      }
-
-      box.innerHTML = groupCards.join("");
-    }
-
-    function renderActiveStatusUI() {
-      const isOn = Boolean(appData.activeStatusOn);
-      const badge = document.getElementById("myActiveStatusBadge");
-      const btn = document.getElementById("activeToggleBtn");
-      const desc = document.getElementById("activeStatusDesc");
-
-      if (badge) {
-        badge.textContent = isOn ? "Active: ON" : "Active: OFF";
-        badge.className = isOn ? "badge owner" : "badge";
-      }
-      if (btn) {
-        btn.textContent = isOn ? "Active: ON" : "Active: OFF";
-        btn.className = isOn ? "btn-ok btn-sm" : "btn-sm";
-      }
-      if (desc) {
-        desc.textContent = isOn
-          ? "ON — အခြားသူများ သင့် Active အခြေအနေကို မြင်နိုင်သည်"
-          : "OFF — သင့် Active အခြေအနေကို ဝှက်ထားသည်";
-      }
-    }
-
-    function renderFriendsSection() {
-      const codeBox = document.getElementById("myInviteCodeBox");
-      if (codeBox) codeBox.textContent = appData.userId || "MS-USER-0000";
-
-      const reqBox = document.getElementById("friendRequestsBox");
-      const reqs = appData.friendRequests || [];
-      if (reqBox) {
-        reqBox.innerHTML = reqs.length
-          ? reqs.map(r => `
-              <div class="comment-item">
-                <div class="row">
-                  <div>
-                    <strong>${esc(r.fromName || r.fromId)}</strong>
-                    <div class="muted">${esc(r.fromId)}</div>
-                  </div>
-                  <div class="row-wrap">
-                    <button class="btn-ok btn-sm" onclick="acceptFriendRequest('${r.id}')">လက်ခံမယ်</button>
-                    <button class="btn-warn btn-sm" onclick="declineFriendRequest('${r.id}')">ငြင်းမည်</button>
-                  </div>
-                </div>
-              </div>
-            `).join("")
-          : `<p class="muted">Friend Request အသစ် မရှိပါ။</p>`;
-      }
-
-      const friends = appData.friends || [];
-      const countLbl = document.getElementById("friendsCountLabel");
-      if (countLbl) countLbl.textContent = friends.length;
-
-      const listBox = document.getElementById("friendsListBox");
-      if (listBox) {
-        listBox.innerHTML = friends.length
-          ? friends.map(f => {
-              const pres = appData.presenceMap?.[f.id];
-              const isOnline = pres && pres.online;
-              const statusText = pres
-                ? (isOnline ? `🟢 Online (${pres.timeLabel || "ယခု"})` : `⚫ Offline (${pres.timeLabel || ""})`)
-                : "⚪ Status မသိရသေး";
-              return `
-                <div class="comment-item">
-                  <div class="row">
-                    <div>
-                      <strong>${esc(f.name || f.id)}</strong>
-                      <div class="muted">${esc(f.id)} • ${statusText}</div>
-                    </div>
-                    <button class="btn-sm" onclick="removeFriend('${f.id}')">ဖယ်မယ်</button>
-                  </div>
-                </div>
-              `;
-            }).join("")
-          : `<p class="muted">Friends မရှိသေးပါ။ User ID ဖြင့် Invite/Add လုပ်ပါ။</p>`;
-      }
-    }
-
-    function renderChat() {
-      const box = document.getElementById("chatList");
-      box.innerHTML = (appData.chats || []).map(c => {
-        const pres = c.senderId ? appData.presenceMap?.[c.senderId] : null;
-        const activeTag = pres ? (pres.online ? " • 🟢 Active" : " • ⚫ Off") : "";
-        return `
-          <div class="chat-bubble">
-            <div class="muted">${esc(c.sender)}${activeTag} • ${esc(c.time)}</div>
-            <div style="margin-top: 2px;">${esc(c.text)}</div>
-          </div>
-        `;
-      }).join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function renderVoices() {
-      const box = document.getElementById("voiceList");
-      if (!appData.voices.length) {
-        box.innerHTML = `<p class="muted">Voice Message မရှိသေးပါ။</p>`;
-        return;
-      }
-      const items = await Promise.all(appData.voices.map(async v => {
-        const src = await getMediaObjectUrl(v.mediaId);
-        return `
-          <div class="comment-item">
-            <div class="muted" style="margin-bottom: 4px;">🎙 ${esc(v.sender)} • ${esc(v.time)}</div>
-            ${src ? `<audio controls src="${src}" style="width: 100%;"></audio>` : `<span class="muted">အသံဖိုင် မတွေ့ပါ</span>`}
-          </div>
-        `;
-      }));
-      box.innerHTML = items.join("");
-    }
-
-    function renderPermissionRequests() {
-      const box = document.getElementById("permRequestList");
-      const pending = (appData.permissionRequests || []).filter(r => r.status === "pending");
-      if (!pending.length) {
-        box.innerHTML = `<p class="muted">ခွင့်တောင်းထားသူ မရှိပါ။</p>`;
-        return;
-      }
-      box.innerHTML = pending.map(r => `
-        <div class="comment-item">
-          <div class="row">
-            <div>
-              <strong>${esc(r.name)}</strong>
-              <div class="muted">${esc(r.userId || "")} • ${esc(r.time)}</div>
-            </div>
-            <div class="row-wrap">
-              <button class="btn-ok btn-sm" onclick="approvePermission('${r.id}')">ခွင့်ပြုမည်</button>
-              <button class="btn-warn btn-sm" onclick="denyPermission('${r.id}')">ငြင်းမည်</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderLiveStatus() {
-      const tag = document.getElementById("liveStatusTag");
-      if (tag) {
-        tag.textContent = appData.isLive ? "● LIVE" : "Offline";
-        tag.className = appData.isLive ? "badge owner" : "badge";
-      }
-    }
-
-    function renderSettingsInputs() {
-      document.getElementById("firebaseDbUrlInput").value = appData.cloud?.dbUrl || "";
-      document.getElementById("firebaseApiKeyInput").value = appData.cloud?.apiKey || "";
-      document.getElementById("websiteUrlInput").value = appData.websiteUrl || "";
-      document.getElementById("currentWebsiteDisplay").textContent = appData.websiteUrl
-        ? "လက်ရှိ Website: " + appData.websiteUrl
-        : "Website လိပ်စာ မထည့်ရသေးပါ";
-      document.getElementById("profileNameInput").value = appData.profile.name || "";
-      document.getElementById("profileBioInput").value = appData.profile.bio || "";
-
-      const cloudBadge = document.getElementById("cloudConnBadge");
-      if (cloudBadge) {
-        const hasUrl = Boolean(getCleanFirebaseBaseUrl());
-        cloudBadge.textContent = hasUrl ? "Cloud Connected" : "Local Only";
-        cloudBadge.className = hasUrl ? "badge owner" : "badge warn";
-      }
-
-      const ownerBtn = document.getElementById("ownerToggleBtn");
-      const secretBox = document.getElementById("ownerSecretChangeBox");
-      if (ownerBtn) {
-        ownerBtn.textContent = appData.isOwner ? "Owner ထွက်မယ်" : "Owner ဝင်မယ်";
-      }
-      if (secretBox) {
-        secretBox.style.display = appData.isOwner ? "block" : "none";
-      }
-    }
-
-    async function renderEverything() {
-      applyTheme();
-      renderActiveStatusUI();
-
-      const canUpload = canCurrentUserUpload();
-      const badge = document.getElementById("roleBadge");
-      badge.textContent = appData.isOwner ? "Owner" : (canUpload ? "Approved" : "Member");
-      badge.className = (appData.isOwner || canUpload) ? "badge owner" : "badge";
-
-      document.getElementById("uploadPermText").textContent = canUpload
-        ? "သင်သည် Post / Video (မိနစ် ၃၀ အထိ) တင်ခွင့် ရှိပါသည်"
-        : "Owner ကလွဲ၍ ကျန်သူများ တင်ရန် ခွင့်တောင်းရပါမည်";
-
-      const reqBtn = document.getElementById("requestPermBtn");
-      reqBtn.style.display = canUpload ? "none" : "inline-block";
-
-      renderFeaturedReactions();
-      await renderPosts();
-      renderFriendsSection();
-      renderChat();
-      await renderVoices();
-      renderPermissionRequests();
-      renderLiveStatus();
-      renderSettingsInputs();
-      await updateDbStats();
-    }
-
-    function esc(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    initApp();
-  </script>
-</body>
-</html>
