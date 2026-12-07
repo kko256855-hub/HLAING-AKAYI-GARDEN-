@@ -164,7 +164,12 @@
       flex: 0 0 auto;
     }
 
-    button {
+    button, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
@@ -174,7 +179,7 @@
       color: var(--text);
       cursor: pointer;
     }
-    button:active { transform: scale(0.98); }
+    button:active, a.btn-link:active { transform: scale(0.98); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -524,14 +529,15 @@
     <section id="page-chat" class="page">
       <div class="card">
         <div class="row">
-          <h3 style="font-size: 16px;">👥 Friend & Invite စနစ်</h3>
+          <h3 style="font-size: 16px;">👥 Friend, Phone & Invite စနစ်</h3>
           <button id="myActiveStatusBadge" class="btn-ok btn-sm" onclick="toggleActiveStatus()">Active: ON</button>
         </div>
         <p class="muted" style="margin-top: 4px;">သင့် User ID / Invite Code ကို မျှဝေ၍ မိတ်ဖွဲ့နိုင်ပါသည်</p>
         <div class="code-box" style="margin-top: 8px;" id="myInviteCodeBox">MS-USER-0000</div>
 
-        <div class="row" style="margin-top: 10px;">
-          <input id="friendTargetInput" type="text" placeholder="Friend User ID သို့မဟုတ် အမည် ထည့်ပါ" />
+        <div class="row-wrap" style="margin-top: 10px;">
+          <input id="friendTargetInput" type="text" placeholder="Friend User ID သို့မဟုတ် အမည်" style="flex:1; min-width:140px;" />
+          <input id="friendPhoneInput" type="tel" placeholder="ဖုန်းနံပါတ် (Optional)" style="flex:1; min-width:130px;" />
           <button class="btn-primary btn-sm" onclick="sendFriendRequest()">+ Invite</button>
         </div>
 
@@ -631,6 +637,10 @@
           <input id="profileNameInput" type="text" placeholder="သင့်အမည်" style="margin-top: 4px;" />
         </div>
         <div style="margin-top: 10px;">
+          <label class="muted">ဖုန်းနံပါတ် (Phone)</label>
+          <input id="profilePhoneInput" type="tel" placeholder="09..." style="margin-top: 4px;" />
+        </div>
+        <div style="margin-top: 10px;">
           <label class="muted">အတန်း / ဌာန / အကြောင်းအရာ</label>
           <textarea id="profileBioInput" rows="2" placeholder="ကိုယ်ရေးအချက်အလက် အကျဉ်း..." style="margin-top: 4px;"></textarea>
         </div>
@@ -713,7 +723,7 @@
 
       <div style="margin-top: 12px;">
         <button class="btn-primary" style="width: 100%;" onclick="openGalleryPicker()">
-          🖼 Gallery ထဲမှ ပုံ / ဗီဒီယို ရွေးမယ် (Cloudinary Upload)
+          🖼 Gallery ထဲမှ ပုံ / ဗီဒီယို ရွေးမယ် (Fast Load / Cloudinary)
         </button>
         <p id="pickedFileLabel" class="muted" style="margin-top: 6px;">ဖိုင် မရွေးရသေးပါ</p>
       </div>
@@ -853,6 +863,15 @@
       }
     }
 
+    function optimizeFastVideoUrl(url) {
+      const u = String(url || "").trim();
+      if (!u) return "";
+      if (u.includes("res.cloudinary.com") && u.includes("/video/upload/") && !u.includes("/video/upload/q_auto")) {
+        return u.replace("/video/upload/", "/video/upload/q_auto,f_auto/");
+      }
+      return u;
+    }
+
     function openIndexedDB() {
       return new Promise((resolve, reject) => {
         if (dbInstance) return resolve(dbInstance);
@@ -925,7 +944,6 @@
       const u = String(rawUrl || "").trim();
       if (!u) return null;
 
-      // YouTube
       const ytMatch =
         u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/) ||
         u.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
@@ -933,15 +951,13 @@
         return { kind: "youtube", embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}`, rawUrl: u };
       }
 
-      // Google Drive
       const gdMatch = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
       if (gdMatch && gdMatch[1]) {
         return { kind: "gdrive", embedUrl: `https://drive.google.com/file/d/${gdMatch[1]}/preview`, rawUrl: u };
       }
 
-      // Direct video / Cloudinary URL
       if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(u) || u.includes("res.cloudinary.com")) {
-        return { kind: "video_url", embedUrl: u, rawUrl: u };
+        return { kind: "video_url", embedUrl: optimizeFastVideoUrl(u), rawUrl: u };
       }
 
       return { kind: "link", embedUrl: u, rawUrl: u };
@@ -962,7 +978,7 @@
         throw new Error(`Cloudinary Upload HTTP ${res.status}`);
       }
       const data = await res.json();
-      return data.secure_url || "";
+      return optimizeFastVideoUrl(data.secure_url || "");
     }
 
     const initialData = {
@@ -990,6 +1006,7 @@
       ],
       profile: {
         name: "My School Member",
+        phone: "",
         bio: "မူကြို၊ ကျူရှင်၊ စာပေ၊ ဂီတ၊ ပန်းချီ၊ ရုပ်ရှင်၊ သီချင်း"
       },
       featuredLikes: 0,
@@ -1122,25 +1139,34 @@
       `;
 
       const selfRole = appData.isOwner ? "Owner" : "Member";
+      const selfPhone = appData.profile.phone ? ` • 📞 ${esc(appData.profile.phone)}` : "";
       const selfHtml = `
         <div class="chat-bubble" style="margin-bottom: 8px;">
           <div class="row">
             <strong>${esc(appData.profile.name || appData.userId)} (You)</strong>
             <span class="badge ${appData.isOwner ? "owner" : ""}">${selfRole}</span>
           </div>
-          <div class="muted" style="margin-top: 3px;">ID: ${esc(appData.userId)} • ${appData.activeStatusOn ? "🟢 Active" : "Offline"}</div>
+          <div class="muted" style="margin-top: 3px;">ID: ${esc(appData.userId)} • ${appData.activeStatusOn ? "🟢 Active" : "Offline"}${selfPhone}</div>
         </div>
       `;
 
-      const friendsHtml = (appData.friends || []).map(f => `
-        <div class="chat-bubble" style="margin-bottom: 8px;">
-          <div class="row">
-            <strong>${esc(f.name || f.id)}</strong>
-            <span class="badge">Member</span>
+      const friendsHtml = (appData.friends || []).map(f => {
+        const cleanPhone = String(f.phone || "").replace(/[^0-9+]/g, "");
+        return `
+          <div class="chat-bubble" style="margin-bottom: 8px;">
+            <div class="row">
+              <div>
+                <strong>${esc(f.name || f.id)}</strong>
+                <div class="muted">ID: ${esc(f.id)}${f.phone ? ` • ${esc(f.phone)}` : ""}</div>
+              </div>
+              <div class="row-wrap">
+                ${cleanPhone ? `<a class="btn-link btn-ok btn-sm" href="tel:${esc(cleanPhone)}">📞 Call</a>` : ""}
+                <span class="badge">Member</span>
+              </div>
+            </div>
           </div>
-          <div class="muted" style="margin-top: 3px;">ID: ${esc(f.id)}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       box.innerHTML = ownerHtml + selfHtml + (friendsHtml || `<p class="muted">အခြား Members မရှိသေးပါ။</p>`);
       document.getElementById("membersModal").classList.add("open");
@@ -1150,7 +1176,6 @@
       document.getElementById("membersModal").classList.remove("open");
     }
 
-    // Check Box items with Long Press -> Deleted
     async function addCheckItem() {
       const inp = document.getElementById("checkItemInput");
       const txt = inp.value.trim();
@@ -1515,7 +1540,7 @@
       document.getElementById("postVideoLinkInput").value = "";
       document.getElementById("postDescInput").value = "";
       document.getElementById("postVisibilitySelect").value = "public";
-      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Cloudinary Upload / YouTube / Google Drive)";
+      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Fast Load / Cloudinary / YouTube / Google Drive)";
       const prev = document.getElementById("pickedPreview");
       prev.style.display = "none";
       prev.innerHTML = "";
@@ -1552,7 +1577,7 @@
       if (parsed.kind === "youtube" || parsed.kind === "gdrive") {
         prev.innerHTML = `<iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe>`;
       } else if (parsed.kind === "video_url") {
-        prev.innerHTML = `<video src="${esc(parsed.embedUrl)}" controls playsinline></video>`;
+        prev.innerHTML = `<video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata"></video>`;
       }
     }
 
@@ -1617,7 +1642,7 @@
         document.getElementById("pickedFileLabel").textContent =
           `ရွေးထားသော ဗီဒီယို: ${file.name} (ကြာချိန် - ${formatDuration(dur)} / 30:00)`;
         prev.style.display = "block";
-        prev.innerHTML = `<video src="${tempUrl}" controls playsinline></video>`;
+        prev.innerHTML = `<video src="${tempUrl}" controls playsinline preload="metadata"></video>`;
       };
 
       probeVideo.onerror = () => {
@@ -1645,7 +1670,7 @@
 
       try {
         let mediaId = "";
-        let uploadedUrl = videoLink || "";
+        let uploadedUrl = videoLink ? optimizeFastVideoUrl(videoLink) : "";
         let mediaType = videoLink ? "link" : pickedMedia.type;
 
         if (pickedMedia.file && pickedMedia.type !== "none") {
@@ -1811,8 +1836,9 @@
         if (p.mediaType === "image" && mediaUrl) {
           mediaHtml = `<div class="media-frame"><img src="${esc(mediaUrl)}" alt="Pending image" /></div>`;
         } else if (p.mediaType === "video" && mediaUrl) {
+          const fastVid = optimizeFastVideoUrl(mediaUrl);
           mediaHtml = `
-            <div class="media-frame"><video src="${esc(mediaUrl)}" controls playsinline></video></div>
+            <div class="media-frame"><video src="${esc(fastVid)}" controls playsinline preload="metadata"></video></div>
             <span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>
           `;
         } else if (p.mediaUrl) {
@@ -1854,10 +1880,11 @@
 
     async function renderMediaBlock(p) {
       const localUrl = await getMediaObjectUrl(p.mediaId, p.mediaDataUrl);
-      const effectiveUrl = p.mediaUrl || localUrl;
+      const rawEffectiveUrl = p.mediaUrl || localUrl;
+      const effectiveUrl = optimizeFastVideoUrl(rawEffectiveUrl);
 
       if (p.mediaType === "image" && effectiveUrl) {
-        return `<div class="media-frame"><img src="${esc(effectiveUrl)}" alt="Post image" /></div>`;
+        return `<div class="media-frame"><img src="${esc(effectiveUrl)}" alt="Post image" loading="lazy" /></div>`;
       }
       if (p.mediaType === "video" && effectiveUrl) {
         return `
@@ -2106,7 +2133,9 @@
 
     async function sendFriendRequest() {
       const inp = document.getElementById("friendTargetInput");
+      const phoneInp = document.getElementById("friendPhoneInput");
       const target = inp.value.trim();
+      const phone = phoneInp ? phoneInp.value.trim() : "";
       if (!target) return;
       if (target === appData.userId || target === appData.profile.name) {
         alert("မိမိကိုယ်ကို Invite လုပ်၍ မရပါ။");
@@ -2121,15 +2150,18 @@
         fromId: appData.userId,
         fromName: appData.profile.name || appData.userId,
         targetName: target,
+        phone,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
       appData.friendRequests.push(reqItem);
       appData.friends.push({
         id: target,
         name: target,
+        phone,
         addedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       inp.value = "";
+      if (phoneInp) phoneInp.value = "";
       addNotification(`Member/Friend အသစ် ခွင့်တောင်း/ထည့်သွင်းခြင်း: ${target}`);
       await saveData(true);
       renderFriendsAndChat();
@@ -2147,6 +2179,7 @@
         appData.friends.push({
           id: fKey,
           name: req.fromName || req.fromId,
+          phone: req.phone || "",
           addedAt: "ယခု"
         });
       }
@@ -2236,13 +2269,17 @@
         fBox.innerHTML = friends.length
           ? friends.map(f => {
               const online = isUserOnline(f.id, f.name);
+              const cleanPhone = String(f.phone || "").replace(/[^0-9+]/g, "");
               return `
                 <div class="chat-bubble row" style="margin-bottom: 6px;">
                   <div class="row-wrap">
                     ${online ? `<span class="green-dot"></span>` : `<span class="badge">Offline</span>`}
                     <span>${esc(f.name || f.id)}</span>
                   </div>
-                  <button class="btn-primary btn-sm" onclick="openDmModal('${esc(f.id)}', '${esc(f.name || f.id)}')">✉ စာပို့</button>
+                  <div class="row-wrap">
+                    ${cleanPhone ? `<a class="btn-link btn-ok btn-sm" href="tel:${esc(cleanPhone)}">📞 Call</a>` : ""}
+                    <button class="btn-primary btn-sm" onclick="openDmModal('${esc(f.id)}', '${esc(f.name || f.id)}')">✉ စာပို့</button>
+                  </div>
                 </div>
               `;
             }).join("")
@@ -2356,8 +2393,10 @@
 
     async function saveProfileInfo() {
       const nameVal = document.getElementById("profileNameInput").value.trim();
+      const phoneVal = document.getElementById("profilePhoneInput").value.trim();
       const bioVal = document.getElementById("profileBioInput").value.trim();
       appData.profile.name = nameVal || "My School Member";
+      appData.profile.phone = phoneVal;
       appData.profile.bio = bioVal;
       await saveData(false);
       await pushPresenceToCloud();
@@ -2535,6 +2574,9 @@
 
       const nameInp = document.getElementById("profileNameInput");
       if (nameInp) nameInp.value = appData.profile?.name || "";
+
+      const phoneInp = document.getElementById("profilePhoneInput");
+      if (phoneInp) phoneInp.value = appData.profile?.phone || "";
 
       const bioInp = document.getElementById("profileBioInput");
       if (bioInp) bioInp.value = appData.profile?.bio || "";
