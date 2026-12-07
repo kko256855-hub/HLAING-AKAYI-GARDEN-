@@ -104,7 +104,7 @@
       align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding: 8px 14px 10px;
+      padding: 8px 14px;
       border-top: 1px solid var(--border);
       scrollbar-width: none;
     }
@@ -126,6 +126,42 @@
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
+    }
+
+    /* Top Active Green Strip */
+    .active-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 7px 14px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .active-strip::-webkit-scrollbar { display: none; }
+
+    .online-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .green-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      flex: 0 0 auto;
     }
 
     button {
@@ -159,7 +195,7 @@
     }
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 
-    .container { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 760px; margin: 0 auto; padding: 12px 14px; }
     .page { display: none; }
     .page.active { display: block; }
 
@@ -169,6 +205,15 @@
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
+    }
+
+    .pending-card {
+      background: var(--surface);
+      border: 1px solid rgba(210, 153, 34, 0.5);
+      border-left: 4px solid var(--warn);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -223,7 +268,7 @@
     }
     .media-frame img, .media-frame video {
       width: 100%;
-      max-height: 380px;
+      max-height: 420px;
       object-fit: contain;
       display: block;
     }
@@ -268,6 +313,7 @@
       font-size: 13px;
     }
 
+    /* Bottom Navigation with Center + Button */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -275,7 +321,8 @@
       right: 0;
       z-index: 30;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
       background: var(--surface);
       border-top: 1px solid var(--border);
       padding: 6px 4px;
@@ -292,6 +339,22 @@
       padding: 6px 2px;
     }
     .nav-item.active { color: var(--accent); font-weight: 700; }
+
+    .nav-plus-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      width: 44px;
+      height: 36px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(47, 129, 247, 0.35);
+    }
 
     .modal-bg {
       position: fixed;
@@ -332,7 +395,7 @@
   <input id="galleryFileInput" type="file" accept="image/*,video/*" style="display:none;" onchange="onGalleryFilePicked(event)" />
   <input id="importDbInput" type="file" accept=".json" style="display:none;" onchange="importDatabaseFile(event)" />
 
-  <!-- Top Header + Category Menu -->
+  <!-- Top Header + Category Menu + Top Active Green Bar -->
   <header class="top-header">
     <div class="brand-bar">
       <div class="brand">
@@ -341,8 +404,8 @@
         <span id="roleBadge" class="badge">Member</span>
       </div>
       <div class="row-wrap">
+        <button class="btn-sm" onclick="openNotifModal()">🔔 <span id="notifCountBadge">0</span></button>
         <span id="dbStatusBadge" class="badge owner">Cloud + DB ✓</span>
-        <button class="btn-sm" onclick="openPage('settings')">⚙ Settings</button>
       </div>
     </div>
 
@@ -356,35 +419,38 @@
       <button class="cat-btn" data-cat="ရုပ်ရှင်" onclick="selectCategory('ရုပ်ရှင်')">ရုပ်ရှင်</button>
       <button class="cat-btn" data-cat="သီချင်း" onclick="selectCategory('သီချင်း')">သီချင်း</button>
     </nav>
+
+    <!-- Active Green Users Strip at Top -->
+    <div class="active-strip" id="topActiveStrip">
+      <span class="green-dot"></span>
+      <span class="muted">Active စစ်ဆေးနေသည်...</span>
+    </div>
   </header>
 
   <main class="container">
     <!-- HOME / FEED PAGE -->
     <section id="page-feed" class="page active">
-      <div class="card">
+      <!-- Owner Pending Approval Queue (Visible to Owner Only) -->
+      <div id="ownerPendingSection" style="display:none;"></div>
+
+      <!-- Own Pending Posts Notice for Members -->
+      <div id="myPendingNoticeBox"></div>
+
+      <!-- Search & View Mode Bar (Compact) -->
+      <div class="card" style="padding: 10px 12px; margin-bottom: 12px;">
         <div class="row">
-          <div>
-            <h2 style="font-size: 16px;">ကဏ္ဍ: <span id="activeCatLabel">အားလုံး</span></h2>
-            <p class="muted" id="uploadPermText">တင်ခွင့် စစ်ဆေးနေသည်...</p>
-          </div>
-          <button class="btn-primary" onclick="handleUploadButtonClick()">+ Post / Video တင်မယ်</button>
-        </div>
-
-        <div class="post-top-actions">
-          <button id="topLikeBtn" class="btn-sm" onclick="toggleFeaturedReaction('like')">👍 Like (<span id="topLikeCount">0</span>)</button>
-          <button id="topHeartBtn" class="btn-sm btn-heart" onclick="toggleFeaturedReaction('heart')">❤ Heart (<span id="topHeartCount">0</span>)</button>
-          <button id="requestPermBtn" class="btn-warn btn-sm" onclick="requestUploadPermission()">✋ Owner ဆီ ခွင့်တောင်းမယ်</button>
-        </div>
-
-        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
           <input id="topicSearchInput" type="text" placeholder="🔍 ခေါင်းစဉ်ဖြင့် ရှာဖွေရန်..." oninput="renderPosts()" />
-          <div class="row-wrap" style="margin-top: 8px;">
-            <button id="viewGroupedBtn" class="btn-sm btn-primary" onclick="setFeedViewMode('grouped')">📚 ခေါင်းစဉ်အလိုက် စုကြည့်မယ်</button>
-            <button id="viewTimelineBtn" class="btn-sm" onclick="setFeedViewMode('timeline')">🕒 အားလုံး တန်းစီကြည့်မယ်</button>
-          </div>
+          <button class="btn-sm" onclick="pullSharedFromCloud(true)">🔄</button>
+        </div>
+        <div class="row-wrap" style="margin-top: 8px;">
+          <button id="viewGroupedBtn" class="btn-sm btn-primary" onclick="setFeedViewMode('grouped')">📚 ခေါင်းစဉ်အလိုက်</button>
+          <button id="viewTimelineBtn" class="btn-sm" onclick="setFeedViewMode('timeline')">🕒 အားလုံး</button>
+          <button id="topLikeBtn" class="btn-sm" onclick="toggleFeaturedReaction('like')">👍 (<span id="topLikeCount">0</span>)</button>
+          <button id="topHeartBtn" class="btn-sm btn-heart" onclick="toggleFeaturedReaction('heart')">❤ (<span id="topHeartCount">0</span>)</button>
         </div>
       </div>
 
+      <!-- Main Public Feed Area -->
       <div id="postsContainer"></div>
     </section>
 
@@ -428,8 +494,8 @@
         <div class="code-box" style="margin-top: 8px;" id="myInviteCodeBox">MS-USER-0000</div>
 
         <div class="row" style="margin-top: 10px;">
-          <input id="friendTargetInput" type="text" placeholder="Friend User ID သို့မဟုတ် အမည် ထည့်ပါ (ဥပမာ - MS-USER-1234)" />
-          <button class="btn-primary btn-sm" onclick="sendFriendRequest()">+ Invite / Add</button>
+          <input id="friendTargetInput" type="text" placeholder="Friend User ID သို့မဟုတ် အမည် ထည့်ပါ" />
+          <button class="btn-primary btn-sm" onclick="sendFriendRequest()">+ Invite</button>
         </div>
 
         <div style="margin-top: 12px;">
@@ -454,7 +520,7 @@
       </div>
     </section>
 
-    <!-- SETTINGS PAGE -->
+    <!-- SETTINGS PAGE (Single Settings Location) -->
     <section id="page-settings" class="page">
       <!-- 1. Shared Cloud Database Config -->
       <div class="card">
@@ -463,7 +529,7 @@
           <span id="cloudConnBadge" class="badge owner">Cloud Connected</span>
         </div>
         <p class="muted" style="margin-top: 4px;">
-          Firebase Realtime Database ကို အလိုအလျောက် ချိတ်ဆက်ထားပါသည်။ ဖုန်းအားလုံးက တင်သမျှ Post/Chat/Active Status ကို အများအမြင် မြင်ရပါမည်။
+          Firebase Realtime Database ကို အလိုအလျောက် ချိတ်ဆက်ထားပါသည်။ Owner က ခွင့်ပြုပြီးသား Post များကို အများအမြင် မြင်ရပါမည်။
         </p>
         <div style="margin-top: 10px;">
           <label class="muted">Firebase Database URL</label>
@@ -475,11 +541,32 @@
         </div>
         <div class="row-wrap" style="margin-top: 10px;">
           <button class="btn-primary btn-sm" onclick="saveCloudConfig()">Cloud သိမ်းပြီး ချိတ်ဆက်မယ်</button>
-          <button class="btn-ok btn-sm" onclick="syncAllToCloud()">⬆ လက်ရှိ Data Cloud သို့ တင်မယ်</button>
+          <button class="btn-ok btn-sm" onclick="syncAllToCloud()">⬆ Cloud သို့ Sync လုပ်မယ်</button>
         </div>
       </div>
 
-      <!-- 2. Website Link, Theme & Active Status On/Off -->
+      <!-- 2. Facebook Style Notifications & App Permissions -->
+      <div class="card">
+        <h3 style="font-size: 16px;">🔔 Notifications & App Permissions</h3>
+        <p class="muted" style="margin-top: 4px;">
+          Notifications, Media/Storage, Camera, Microphone ခွင့်ပြုချက်များနှင့် Open Website Link ကို စီမံခန့်ခွဲပါ။
+        </p>
+
+        <div class="row" style="margin-top: 12px;">
+          <div>
+            <strong style="font-size: 14px;">Show notifications</strong>
+            <div class="muted">Pending posts, Comments, Friend requests</div>
+          </div>
+          <button id="notifToggleBtn" class="btn-ok btn-sm" onclick="toggleNotificationsSetting()">ON</button>
+        </div>
+
+        <div class="row-wrap" style="margin-top: 12px;">
+          <button class="btn-primary btn-sm" onclick="requestBrowserPermissions()">🛡 Permissions ခွင့်တောင်းမယ်</button>
+          <button class="btn-sm" onclick="openOpenWebsiteLink()">🌐 Open Website Link</button>
+        </div>
+      </div>
+
+      <!-- 3. Website Link, Active Status On/Off & Theme -->
       <div class="card">
         <h3 style="font-size: 16px;">🌐 Website လိပ်စာ & Active Status & Theme</h3>
         <div style="margin-top: 10px;">
@@ -493,8 +580,8 @@
 
         <div class="row" style="margin-top: 14px;">
           <div>
-            <strong style="font-size: 14px;">Active Status (Online / Offline)</strong>
-            <div class="muted" id="activeStatusDesc">ON — အခြားသူများ သင့် Active အခြေအနေကို မြင်နိုင်သည်</div>
+            <strong style="font-size: 14px;">Active မီးစိမ်း Status (Online / Offline)</strong>
+            <div class="muted" id="activeStatusDesc">ON — အပေါ်ဆုံးတန်းတွင် မီးစိမ်းဖြင့် ပေါ်နေမည်</div>
           </div>
           <button id="activeToggleBtn" class="btn-ok btn-sm" onclick="toggleActiveStatus()">Active: ON</button>
         </div>
@@ -508,7 +595,7 @@
         </div>
       </div>
 
-      <!-- 3. Profile -->
+      <!-- 4. Profile -->
       <div class="card">
         <h3 style="font-size: 16px;">👤 ကိုယ်ရေးအချက်အလက် (Profile)</h3>
         <div style="margin-top: 10px;">
@@ -522,11 +609,11 @@
         <button class="btn-ok btn-sm" style="margin-top: 10px;" onclick="saveProfileInfo()">Profile သိမ်းမယ်</button>
       </div>
 
-      <!-- 4. True Owner Verification & Permission Requests -->
+      <!-- 5. Owner Password / PIN Verification -->
       <div class="card">
-        <h3 style="font-size: 16px;">🔐 Owner အစစ်အမှန် စနစ် & ခွင့်တောင်းစာရင်း</h3>
+        <h3 style="font-size: 16px;">🔐 Owner အစစ်အမှန် စနစ်</h3>
         <p class="muted" style="margin-top: 4px;">
-          သတ်မှတ်ထားသော Owner Password / PIN မှန်ကန်သူသာ Owner အဖြစ် ဝင်ရောက်နိုင်ပါမည်။
+          Member များ တင်သော Post/Video များကို အတည်ပြုခွင့်ပြုရန် သို့မဟုတ် ဖျက်ချရန် Owner Password ထည့်ဝင်ပါ။
         </p>
 
         <div style="margin-top: 10px;">
@@ -544,14 +631,9 @@
             <button class="btn-warn btn-sm" onclick="changeOwnerSecretKey()">Password ပြောင်းမယ်</button>
           </div>
         </div>
-
-        <div style="margin-top: 14px;">
-          <strong style="font-size: 14px;">တင်ခွင့် တောင်းခံထားသူများ</strong>
-          <div id="permRequestList" style="margin-top: 8px;"></div>
-        </div>
       </div>
 
-      <!-- 5. Database Backup & Restore -->
+      <!-- 6. Database Backup & Restore -->
       <div class="card">
         <h3 style="font-size: 16px;">💾 Database စနစ် & အရန်သိမ်းခြင်း</h3>
         <p class="muted" id="dbStatsText" style="margin-top: 4px;">Database အချက်အလက် စစ်ဆေးနေသည်...</p>
@@ -570,6 +652,10 @@
         <h3 style="font-size: 16px;">📤 Post / Video တင်မယ်</h3>
         <button class="btn-sm" onclick="closeUploadModal()">✕</button>
       </div>
+
+      <p class="muted" style="margin-top: 6px;">
+        * Member များ တင်သော Post/Video သည် Owner က ခွင့်ပြုမှသာ အများအမြင် ပေါ်ပါမည်။
+      </p>
 
       <div style="margin-top: 12px;">
         <label class="muted">ကဏ္ဍ ရွေးချယ်ပါ</label>
@@ -594,7 +680,7 @@
       </div>
 
       <div style="margin-top: 12px;">
-        <label class="muted">ခေါင်းစဉ် (Topic Title) — တူညီသော ခေါင်းစဉ်အောက်တွင် စုပေါ်ပါမည်</label>
+        <label class="muted">ခေါင်းစဉ် (Topic Title)</label>
         <input id="postTopicInput" type="text" list="existingTopicsList" placeholder="ဥပမာ - အင်္ဂလိပ်စာ သင်ခန်းစာ (၁)" style="margin-top: 4px;" />
         <datalist id="existingTopicsList"></datalist>
       </div>
@@ -620,7 +706,22 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
+  <!-- Notifications Modal -->
+  <div id="notifModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row">
+        <h3 style="font-size: 16px;">🔔 Notifications</h3>
+        <button class="btn-sm" onclick="closeNotifModal()">✕</button>
+      </div>
+      <div id="notifListBox" style="margin-top: 12px;"></div>
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn-sm" onclick="clearNotifications()">ရှင်းလင်းမယ်</button>
+        <button class="btn-primary btn-sm" onclick="closeNotifModal()">ပိတ်မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation (Center + Post/Video Button, Single Settings Button) -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-feed" onclick="openPage('feed')">
       <span>🏠</span>
@@ -628,11 +729,14 @@
     </button>
     <button class="nav-item" id="nav-live" onclick="openPage('live')">
       <span>📡</span>
-      <span>Live / Voice</span>
+      <span>Live</span>
+    </button>
+    <button class="nav-plus-btn" id="nav-plus" onclick="handleUploadButtonClick()" title="Post / Video တင်မယ်">
+      +
     </button>
     <button class="nav-item" id="nav-chat" onclick="openPage('chat')">
       <span>💬</span>
-      <span>Chat & Friends</span>
+      <span>Chat</span>
     </button>
     <button class="nav-item" id="nav-settings" onclick="openPage('settings')">
       <span>⚙</span>
@@ -710,7 +814,7 @@
       const db = await openIndexedDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_MEDIA, "readonly");
-        const req = tx.objectStore(STORE_MEDIA).getAllKeys();
+        const req = tx.objectStore(storeName).getAllKeys();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
@@ -742,12 +846,15 @@
       },
       userId: "",
       activeStatusOn: true,
+      notificationsOn: true,
       ownerSecretHash: "",
       isOwner: false,
-      grantedUsers: [],
       friends: [],
       friendRequests: [],
       presenceMap: {},
+      notifications: [
+        { id: "n_init", text: "My School စနစ် အဆင်သင့်ဖြစ်ပါပြီ။", time: "ယခု" }
+      ],
       profile: {
         name: "My School Member",
         bio: "မူကြို၊ ကျူရှင်၊ စာပေ၊ ဂီတ၊ ပန်းချီ၊ ရုပ်ရှင်၊ သီချင်း"
@@ -757,6 +864,7 @@
       featuredLiked: false,
       featuredHearted: false,
       isLive: false,
+      // Approved Public/Friends/Private posts
       posts: [
         {
           id: "ms_welcome_1",
@@ -765,7 +873,8 @@
           author: "My School Owner",
           authorId: "MS-OWNER-MAIN",
           visibility: "public",
-          desc: "My School မှ ကြိုဆိုပါတယ်! ဗီဒီယို မိနစ် ၃၀ အထိ တင်နိုင်ပြီး ခေါင်းစဉ်အလိုက် စုစည်းကြည့်ရှုနိုင်ပါသည်။",
+          approvalStatus: "approved",
+          desc: "My School မှ ကြိုဆိုပါတယ်! အောက်လယ်က (+) ခလုတ်မှ Post / Video တင်နိုင်ပြီး Owner ခွင့်ပြုပြီးနောက် အများအမြင် မြင်ရပါမည်။",
           mediaType: "none",
           mediaId: "",
           mediaDataUrl: "",
@@ -775,12 +884,13 @@
           liked: false,
           hearted: false,
           comments: [
-            { author: "ကျောင်းသား", text: "ခေါင်းစဉ်အလိုက် ရှာရတာ အရမ်းလွယ်သွားပါပြီ ဆရာ။" }
+            { author: "ကျောင်းသား", text: "အရမ်းရှင်းလင်းပြီး သုံးရလွယ်ပါတယ် ဆရာ။" }
           ],
           time: "ယခု"
         }
       ],
-      permissionRequests: [],
+      // Pending posts waiting for Owner approval
+      pendingPosts: [],
       chats: [
         { id: "ch_1", sender: "System", senderId: "SYSTEM", text: "My School Chat စတင်ပါပြီ။", time: "ယခု" }
       ],
@@ -803,6 +913,50 @@
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
+
+    function addNotification(msg) {
+      if (!appData.notificationsOn) return;
+      appData.notifications = appData.notifications || [];
+      appData.notifications.unshift({
+        id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 100),
+        text: msg,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      if (appData.notifications.length > 30) {
+        appData.notifications = appData.notifications.slice(0, 30);
+      }
+      renderNotifBadge();
+    }
+
+    function openNotifModal() {
+      const box = document.getElementById("notifListBox");
+      const list = appData.notifications || [];
+      box.innerHTML = list.length
+        ? list.map(n => `
+            <div class="chat-bubble" style="margin-bottom: 8px;">
+              <div>${esc(n.text)}</div>
+              <div class="muted" style="margin-top: 3px;">${esc(n.time)}</div>
+            </div>
+          `).join("")
+        : `<p class="muted">Notification မရှိသေးပါ။</p>`;
+      document.getElementById("notifModal").classList.add("open");
+    }
+
+    function closeNotifModal() {
+      document.getElementById("notifModal").classList.remove("open");
+    }
+
+    async function clearNotifications() {
+      appData.notifications = [];
+      await saveData(false);
+      renderNotifBadge();
+      openNotifModal();
+    }
+
+    function renderNotifBadge() {
+      const el = document.getElementById("notifCountBadge");
+      if (el) el.textContent = String((appData.notifications || []).length);
+    }
 
     function getCleanFirebaseBaseUrl() {
       const raw = (appData.cloud?.dbUrl || "").trim().replace(/\/+$/, "");
@@ -846,34 +1000,42 @@
         return;
       }
       try {
-        const publicPosts = (appData.posts || []).filter(p => p.visibility !== "private");
-        await cloudFetch("myschool_shared/posts", "PUT", publicPosts);
+        const approvedPublicPosts = (appData.posts || []).filter(
+          p => (p.approvalStatus || "approved") === "approved" && p.visibility !== "private"
+        );
+        await cloudFetch("myschool_shared/posts", "PUT", approvedPublicPosts);
+        await cloudFetch("myschool_shared/pendingPosts", "PUT", appData.pendingPosts || []);
         await cloudFetch("myschool_shared/chats", "PUT", appData.chats || []);
-        await cloudFetch("myschool_shared/permissionRequests", "PUT", appData.permissionRequests || []);
         await pushPresenceToCloud();
-        alert("လက်ရှိ Data များကို အများအမြင် Cloud Database သို့ တင်ပြီးပါပြီ!");
+        alert("Cloud Database သို့ Sync လုပ်ပြီးပါပြီ!");
       } catch (e) {
-        alert("Cloud သို့ တင်ရာတွင် အမှားဖြစ်ပါသည်: " + e.message);
+        alert("Cloud Sync အမှား: " + e.message);
       }
     }
 
-    async function pullSharedFromCloud() {
+    async function pullSharedFromCloud(showToast = false) {
       const base = getCleanFirebaseBaseUrl();
       if (!base) return;
       try {
-        const [remotePosts, remoteChats, remotePresence, remotePerms] = await Promise.all([
+        const [remotePosts, remotePending, remoteChats, remotePresence] = await Promise.all([
           cloudFetch("myschool_shared/posts").catch(() => null),
+          cloudFetch("myschool_shared/pendingPosts").catch(() => null),
           cloudFetch("myschool_shared/chats").catch(() => null),
-          cloudFetch("myschool_shared/presence").catch(() => null),
-          cloudFetch("myschool_shared/permissionRequests").catch(() => null)
+          cloudFetch("myschool_shared/presence").catch(() => null)
         ]);
 
         let changed = false;
 
         if (Array.isArray(remotePosts)) {
+          const prevIds = new Set((appData.posts || []).map(x => x.id));
           const mergedMap = new Map();
           for (const rp of remotePosts) {
-            if (rp && rp.id) mergedMap.set(rp.id, rp);
+            if (rp && rp.id && (rp.approvalStatus || "approved") === "approved") {
+              mergedMap.set(rp.id, rp);
+              if (!prevIds.has(rp.id) && rp.authorId !== appData.userId) {
+                addNotification(`Post အသစ် ခွင့်ပြုပြီးပါပြီ: "${rp.topic || "Post"}"`);
+              }
+            }
           }
           for (const lp of appData.posts || []) {
             if (lp && lp.id && !mergedMap.has(lp.id) && lp.visibility === "private") {
@@ -891,6 +1053,17 @@
           }
         }
 
+        if (Array.isArray(remotePending)) {
+          const prevPendingCount = (appData.pendingPosts || []).length;
+          if (JSON.stringify(remotePending) !== JSON.stringify(appData.pendingPosts)) {
+            appData.pendingPosts = remotePending;
+            changed = true;
+            if (appData.isOwner && remotePending.length > prevPendingCount) {
+              addNotification(`Owner ခွင့်ပြုရန် Post အသစ် ${remotePending.length} ခု ရောက်နေပါသည်။`);
+            }
+          }
+        }
+
         if (Array.isArray(remoteChats)) {
           if (JSON.stringify(remoteChats) !== JSON.stringify(appData.chats)) {
             appData.chats = remoteChats;
@@ -903,25 +1076,22 @@
           changed = true;
         }
 
-        if (Array.isArray(remotePerms) && appData.isOwner) {
-          if (JSON.stringify(remotePerms) !== JSON.stringify(appData.permissionRequests)) {
-            appData.permissionRequests = remotePerms;
-            changed = true;
-          }
-        }
-
         if (changed) {
           await idbPut(STORE_META, "main_state", appData);
           await renderEverything();
+        } else if (showToast) {
+          alert("Latest Cloud Data ရရှိပြီးပါပြီ။");
         }
-      } catch (_) {}
+      } catch (e) {
+        if (showToast) alert("Cloud Refresh အမှား: " + e.message);
+      }
     }
 
     function startCloudPolling() {
       if (cloudPollTimer) clearInterval(cloudPollTimer);
       if (getCleanFirebaseBaseUrl()) {
-        pullSharedFromCloud();
-        cloudPollTimer = setInterval(pullSharedFromCloud, 7000);
+        pullSharedFromCloud(false);
+        cloudPollTimer = setInterval(() => pullSharedFromCloud(false), 5000);
       }
     }
 
@@ -943,6 +1113,12 @@
 
         if (!appData.cloud || !appData.cloud.dbUrl) {
           appData.cloud = { ...(appData.cloud || {}), dbUrl: DEFAULT_CLOUD_DB_URL };
+        }
+        if (typeof appData.notificationsOn !== "boolean") {
+          appData.notificationsOn = true;
+        }
+        if (!Array.isArray(appData.pendingPosts)) {
+          appData.pendingPosts = [];
         }
 
         if (!appData.userId) {
@@ -969,10 +1145,12 @@
         await idbPut(STORE_META, "main_state", appData);
         await updateDbStats();
         if (syncCloud && getCleanFirebaseBaseUrl()) {
-          const publicPosts = (appData.posts || []).filter(p => p.visibility !== "private");
-          cloudFetch("myschool_shared/posts", "PUT", publicPosts).catch(() => {});
+          const approvedPublicPosts = (appData.posts || []).filter(
+            p => (p.approvalStatus || "approved") === "approved" && p.visibility !== "private"
+          );
+          cloudFetch("myschool_shared/posts", "PUT", approvedPublicPosts).catch(() => {});
+          cloudFetch("myschool_shared/pendingPosts", "PUT", appData.pendingPosts || []).catch(() => {});
           cloudFetch("myschool_shared/chats", "PUT", appData.chats || []).catch(() => {});
-          cloudFetch("myschool_shared/permissionRequests", "PUT", appData.permissionRequests || []).catch(() => {});
         }
       } catch (e) {
         alert("Database သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားပါသည်: " + e.message);
@@ -987,15 +1165,6 @@
       return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
     }
 
-    function canCurrentUserUpload() {
-      if (appData.isOwner) return true;
-      const myName = (appData.profile.name || "").trim();
-      return (
-        appData.grantedUsers.includes(appData.userId) ||
-        (myName && appData.grantedUsers.includes(myName))
-      );
-    }
-
     function isFriendWith(targetIdOrName) {
       if (!targetIdOrName) return false;
       if (targetIdOrName === appData.userId || targetIdOrName === appData.profile.name) return true;
@@ -1003,6 +1172,7 @@
     }
 
     function canViewPost(p) {
+      if ((p.approvalStatus || "approved") !== "approved") return false;
       const vis = p.visibility || "public";
       if (appData.isOwner) return true;
       if (p.authorId === appData.userId || (p.author && p.author === appData.profile.name)) return true;
@@ -1029,7 +1199,7 @@
       document.querySelectorAll(".cat-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.cat === cat);
       });
-      document.getElementById("activeCatLabel").textContent = cat === "All" ? "အားလုံး" : cat;
+      openPage("feed");
       renderPosts();
     }
 
@@ -1052,10 +1222,6 @@
     }
 
     function handleUploadButtonClick() {
-      if (!canCurrentUserUpload()) {
-        alert("Post / Video တင်ရန် Owner ဖြစ်ရမည် (သို့မဟုတ်) 'Owner ဆီ ခွင့်တောင်းမယ်' ခလုတ်ဖြင့် ခွင့်တောင်းပါ။");
-        return;
-      }
       if (pickedMedia.previewUrl) URL.revokeObjectURL(pickedMedia.previewUrl);
       pickedMedia = { type: "none", file: null, previewUrl: "", name: "", durationSec: 0, dataUrl: "" };
 
@@ -1161,10 +1327,6 @@
     }
 
     async function publishPost() {
-      if (!canCurrentUserUpload()) {
-        alert("တင်ခွင့် မရှိသေးပါ။ Owner ခွင့်ပြုချက် လိုအပ်ပါသည်။");
-        return;
-      }
       const cat = document.getElementById("postCategorySelect").value;
       const visibility = document.getElementById("postVisibilitySelect").value || "public";
       const topicInput = document.getElementById("postTopicInput").value.trim();
@@ -1178,7 +1340,7 @@
       const finalTopic = topicInput || (desc ? desc.slice(0, 40) : (pickedMedia.name || "အထွေထွေ ခေါင်းစဉ်"));
       const btn = document.getElementById("publishBtn");
       btn.disabled = true;
-      btn.textContent = "သိမ်းနေသည်...";
+      btn.textContent = "တင်နေသည်...";
 
       try {
         let mediaId = "";
@@ -1188,13 +1350,15 @@
           objectUrlCache.set(mediaId, URL.createObjectURL(pickedMedia.file));
         }
 
-        const post = {
+        const authorName = appData.profile.name || (appData.isOwner ? "My School Owner" : "Member");
+        const postItem = {
           id: "p_" + Date.now(),
           category: cat,
           topic: finalTopic,
-          author: appData.profile.name || (appData.isOwner ? "My School Owner" : "Member"),
+          author: authorName,
           authorId: appData.userId,
           visibility,
+          approvalStatus: appData.isOwner ? "approved" : "pending",
           desc,
           mediaType: pickedMedia.type,
           mediaId,
@@ -1208,18 +1372,53 @@
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
 
-        appData.posts.unshift(post);
-        expandedTopics.add(`${cat}||${finalTopic}`);
-        await saveData(true);
         closeUploadModal();
-        await renderPosts();
-        alert("Post တင်ပြီးပါပြီ!");
+
+        if (appData.isOwner) {
+          appData.posts.unshift(postItem);
+          expandedTopics.add(`${cat}||${finalTopic}`);
+          addNotification(`${authorName} က "${finalTopic}" Post တင်လိုက်ပါသည်။`);
+          await saveData(true);
+          await renderEverything();
+          alert("Post တင်ပြီးပါပြီ (Public Feed တွင် ပေါ်နေပါပြီ)။");
+        } else {
+          appData.pendingPosts = appData.pendingPosts || [];
+          appData.pendingPosts.unshift(postItem);
+          addNotification(`Owner ဆီ ခွင့်ပြုရန် Post ပို့ပြီးပါပြီ: "${finalTopic}"`);
+          await saveData(true);
+          await renderEverything();
+          alert("Post တင်ပြီးပါပြီ။ Owner ခွင့်ပြုချက် ရပြီးမှ လူတိုင်းမြင်ရပါမည်။");
+        }
       } catch (err) {
         alert("တင်ရာတွင် အမှားဖြစ်ပွားပါသည်: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "တင်မယ်";
       }
+    }
+
+    // Owner approves pending post -> becomes visible to everyone
+    async function approvePendingPost(postId) {
+      if (!appData.isOwner) return;
+      const idx = (appData.pendingPosts || []).findIndex(p => p.id === postId);
+      if (idx === -1) return;
+      const item = appData.pendingPosts[idx];
+      appData.pendingPosts.splice(idx, 1);
+      item.approvalStatus = "approved";
+      appData.posts.unshift(item);
+      expandedTopics.add(`${item.category}||${item.topic}`);
+      addNotification(`ခွင့်ပြုပြီးပါပြီ: "${item.topic}"`);
+      await saveData(true);
+      await renderEverything();
+    }
+
+    // Owner rejects/deletes pending post -> permanently removed
+    async function rejectPendingPost(postId) {
+      if (!appData.isOwner) return;
+      if (!confirm("ဒီ Post ကို ဖျက်ချမှာ သေချာပါသလား?")) return;
+      appData.pendingPosts = (appData.pendingPosts || []).filter(p => p.id !== postId);
+      await saveData(true);
+      await renderEverything();
     }
 
     async function toggleFeaturedReaction(type) {
@@ -1234,55 +1433,6 @@
       }
       await saveData(false);
       renderHeaderAndStatus();
-    }
-
-    async function requestUploadPermission() {
-      if (canCurrentUserUpload()) {
-        alert("သင်သည် Post / Video တင်ခွင့် ရရှိပြီးသား ဖြစ်ပါသည်။");
-        return;
-      }
-      const requesterName = (appData.profile.name || "").trim() || appData.userId;
-      const already = appData.permissionRequests.some(
-        r => (r.userId === appData.userId || r.name === requesterName) && r.status === "pending"
-      );
-      if (already) {
-        alert("ခွင့်တောင်းထားပြီးသား ဖြစ်ပါသည်။ Owner အတည်ပြုချက်ကို စောင့်ဆိုင်းပါ။");
-        return;
-      }
-      appData.permissionRequests.push({
-        id: "req_" + Date.now(),
-        userId: appData.userId,
-        name: requesterName,
-        status: "pending",
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      await saveData(true);
-      renderPermissionRequests();
-      alert("Owner ဆီသို့ တင်ခွင့် တောင်းဆိုမှု ပို့ပြီးပါပြီ။");
-    }
-
-    async function approvePermission(reqId) {
-      if (!appData.isOwner) return;
-      const req = appData.permissionRequests.find(r => r.id === reqId);
-      if (!req) return;
-      req.status = "approved";
-      if (req.userId && !appData.grantedUsers.includes(req.userId)) {
-        appData.grantedUsers.push(req.userId);
-      }
-      if (req.name && !appData.grantedUsers.includes(req.name)) {
-        appData.grantedUsers.push(req.name);
-      }
-      await saveData(true);
-      renderEverything();
-    }
-
-    async function rejectPermission(reqId) {
-      if (!appData.isOwner) return;
-      const req = appData.permissionRequests.find(r => r.id === reqId);
-      if (!req) return;
-      req.status = "rejected";
-      await saveData(true);
-      renderPermissionRequests();
     }
 
     async function togglePostReaction(postId, type) {
@@ -1306,12 +1456,11 @@
       if (!txt) return;
       const p = appData.posts.find(item => item.id === postId);
       if (!p) return;
+      const commenter = appData.profile.name || (appData.isOwner ? "My School Owner" : "Member");
       p.comments = p.comments || [];
-      p.comments.push({
-        author: appData.profile.name || (appData.isOwner ? "My School Owner" : "Member"),
-        text: txt
-      });
+      p.comments.push({ author: commenter, text: txt });
       inp.value = "";
+      addNotification(`${commenter} က "${p.topic || "Post"}" တွင် မှတ်ချက်ရေးခဲ့သည်: ${txt}`);
       await saveData(true);
       await renderPosts();
     }
@@ -1334,6 +1483,73 @@
       if (vis === "friends") return "👥 Friends Only";
       if (vis === "private") return "🔒 Only Me";
       return "🌍 Public";
+    }
+
+    async function renderOwnerPendingQueue() {
+      const section = document.getElementById("ownerPendingSection");
+      const myNotice = document.getElementById("myPendingNoticeBox");
+      const pendingList = appData.pendingPosts || [];
+
+      if (myNotice) {
+        const minePending = pendingList.filter(
+          p => p.authorId === appData.userId || (p.author && p.author === appData.profile.name)
+        );
+        myNotice.innerHTML = minePending.length
+          ? `<div class="pending-card">
+               <strong style="font-size: 14px;">⏳ Owner ခွင့်ပြုချက် စောင့်ဆိုင်းနေသော Post (${minePending.length} ခု)</strong>
+               <p class="muted" style="margin-top: 4px;">Owner ခွင့်ပြုပြီးမှသာ အခြားသူများ မြင်ရပါမည်။</p>
+             </div>`
+          : "";
+      }
+
+      if (!section) return;
+      if (!appData.isOwner || !pendingList.length) {
+        section.style.display = "none";
+        section.innerHTML = "";
+        return;
+      }
+
+      section.style.display = "block";
+      const cards = [];
+      for (const p of pendingList) {
+        const safeId = esc(p.id);
+        const mediaUrl = await getMediaObjectUrl(p.mediaId, p.mediaDataUrl);
+        let mediaHtml = "";
+        if (p.mediaType === "image" && mediaUrl) {
+          mediaHtml = `<div class="media-frame"><img src="${esc(mediaUrl)}" alt="Pending image" /></div>`;
+        } else if (p.mediaType === "video" && mediaUrl) {
+          mediaHtml = `
+            <div class="media-frame"><video src="${esc(mediaUrl)}" controls playsinline></video></div>
+            <span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>
+          `;
+        }
+
+        cards.push(`
+          <div class="pending-card">
+            <div class="row">
+              <div class="row-wrap">
+                <span class="badge warn">⏳ Pending</span>
+                <span class="badge">${esc(p.category)}</span>
+                <span class="muted">${esc(p.author || "Member")} • ${esc(p.time || "")}</span>
+              </div>
+            </div>
+            <h3 style="font-size: 15px; margin-top: 8px;">${esc(p.topic || "")}</h3>
+            ${p.desc ? `<p style="margin-top: 6px; font-size: 14px; white-space: pre-line;">${esc(p.desc)}</p>` : ""}
+            ${mediaHtml}
+            <div class="row-wrap" style="margin-top: 12px;">
+              <button class="btn-ok btn-sm" onclick="approvePendingPost('${safeId}')">✓ ခွင့်ပြုမယ်</button>
+              <button class="btn-warn btn-sm" onclick="rejectPendingPost('${safeId}')">🗑 ဖျက်ချမယ်</button>
+            </div>
+          </div>
+        `);
+      }
+
+      section.innerHTML = `
+        <div class="card" style="border-color: rgba(210, 153, 34, 0.45);">
+          <h3 style="font-size: 15px; margin-bottom: 10px;">🔐 Owner ခွင့်ပြုရန် စောင့်နေသော Post / Video များ (${pendingList.length})</h3>
+          ${cards.join("")}
+        </div>
+      `;
     }
 
     async function renderSinglePostCard(p, showTopicHeading = true) {
@@ -1384,6 +1600,8 @@
     }
 
     async function renderPosts() {
+      await renderOwnerPendingQueue();
+
       const container = document.getElementById("postsContainer");
       if (!container) return;
 
@@ -1442,6 +1660,46 @@
       }
 
       container.innerHTML = groupHtmlList.join("");
+    }
+
+    function renderTopActiveStrip() {
+      const strip = document.getElementById("topActiveStrip");
+      if (!strip) return;
+
+      const onlineUsers = [];
+      if (appData.activeStatusOn) {
+        onlineUsers.push({
+          name: appData.profile.name || appData.userId || "You",
+          isSelf: true
+        });
+      }
+
+      const map = appData.presenceMap || {};
+      for (const key of Object.keys(map)) {
+        const item = map[key];
+        if (!item || item.userId === appData.userId) continue;
+        const fresh = Boolean(item.online) && (Date.now() - (item.updatedAt || 0) < 90000);
+        if (fresh) {
+          onlineUsers.push({
+            name: item.name || item.userId,
+            isSelf: false
+          });
+        }
+      }
+
+      if (!onlineUsers.length) {
+        strip.innerHTML = `<span class="muted">Active မီးစိမ်း OFF ဖြစ်နေသည်</span>`;
+        return;
+      }
+
+      strip.innerHTML = onlineUsers
+        .map(u => `
+          <span class="online-pill">
+            <span class="green-dot"></span>
+            <span>${esc(u.name)}${u.isSelf ? " (You)" : ""}</span>
+          </span>
+        `)
+        .join("");
     }
 
     async function startLiveCam() {
@@ -1554,6 +1812,7 @@
         addedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       inp.value = "";
+      addNotification(`${target} ကို Friend စာရင်းထဲ ထည့်လိုက်ပါသည်။`);
       await saveData(false);
       renderFriendsAndChat();
       alert("Friend စာရင်းထဲ ထည့်ပြီးပါပြီ!");
@@ -1578,7 +1837,7 @@
     function isUserOnline(uid, uname) {
       const p = appData.presenceMap?.[uid] || appData.presenceMap?.[uname];
       if (!p) return false;
-      return Boolean(p.online) && (Date.now() - (p.updatedAt || 0) < 60000);
+      return Boolean(p.online) && (Date.now() - (p.updatedAt || 0) < 90000);
     }
 
     function renderFriendsAndChat() {
@@ -1610,7 +1869,7 @@
               return `
                 <div class="chat-bubble row" style="margin-bottom: 6px;">
                   <span>${esc(f.name || f.id)}</span>
-                  <span class="badge ${online ? "owner" : ""}">${online ? "Online" : "Offline"}</span>
+                  <span class="badge ${online ? "owner" : ""}">${online ? "🟢 Online" : "Offline"}</span>
                 </div>
               `;
             }).join("")
@@ -1635,16 +1894,52 @@
       const inp = document.getElementById("chatTextInput");
       const txt = inp.value.trim();
       if (!txt) return;
+      const senderName = appData.profile.name || appData.userId;
       appData.chats.push({
         id: "ch_" + Date.now(),
-        sender: appData.profile.name || appData.userId,
+        sender: senderName,
         senderId: appData.userId,
         text: txt,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       inp.value = "";
+      addNotification(`${senderName}: ${txt}`);
       await saveData(true);
       renderFriendsAndChat();
+    }
+
+    async function toggleNotificationsSetting() {
+      appData.notificationsOn = !appData.notificationsOn;
+      await saveData(false);
+      renderSettingsInputs();
+    }
+
+    async function requestBrowserPermissions() {
+      const results = [];
+      if ("Notification" in window && Notification.permission !== "granted") {
+        try {
+          const p = await Notification.requestPermission();
+          results.push("Notifications: " + p);
+        } catch (_) {}
+      } else if ("Notification" in window) {
+        results.push("Notifications: " + Notification.permission);
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+          s.getTracks().forEach(t => t.stop());
+          results.push("Camera/Mic: granted");
+        } catch (_) {
+          results.push("Camera/Mic: check app settings");
+        }
+      }
+      alert("Permissions စစ်ဆေးမှု:\n" + (results.join("\n") || "Media/Storage ကို (+) ခလုတ်မှ ရွေးချယ်နိုင်ပါသည်။"));
+    }
+
+    function openOpenWebsiteLink() {
+      const url = (appData.websiteUrl || "https://kko256855-hub.github.io/HLAING-AKAYI-GARDEN-/").trim();
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
     async function saveCloudConfig() {
@@ -1675,6 +1970,7 @@
       await saveData(false);
       await pushPresenceToCloud();
       renderHeaderAndStatus();
+      renderTopActiveStrip();
     }
 
     async function toggleThemeMode() {
@@ -1692,6 +1988,7 @@
       await saveData(false);
       await pushPresenceToCloud();
       renderHeaderAndStatus();
+      renderTopActiveStrip();
       alert("Profile သိမ်းပြီးပါပြီ!");
     }
 
@@ -1739,40 +2036,11 @@
       alert("Owner Password အသစ် ပြောင်းလဲပြီးပါပြီ!");
     }
 
-    function renderPermissionRequests() {
-      const box = document.getElementById("permRequestList");
-      if (!box) return;
-      const list = appData.permissionRequests || [];
-      if (!list.length) {
-        box.innerHTML = `<p class="muted">တင်ခွင့် တောင်းခံထားသူ မရှိသေးပါ။</p>`;
-        return;
-      }
-      box.innerHTML = list
-        .map(r => {
-          const actions = appData.isOwner && r.status === "pending"
-            ? `<div class="row-wrap">
-                 <button class="btn-ok btn-sm" onclick="approvePermission('${esc(r.id)}')">ခွင့်ပြုမယ်</button>
-                 <button class="btn-sm" onclick="rejectPermission('${esc(r.id)}')">ငြင်းမယ်</button>
-               </div>`
-            : `<span class="badge">${esc(r.status)}</span>`;
-          return `
-            <div class="chat-bubble row" style="margin-bottom: 6px;">
-              <div>
-                <strong>${esc(r.name)}</strong>
-                <div class="muted">${esc(r.userId)} • ${esc(r.time)}</div>
-              </div>
-              ${actions}
-            </div>
-          `;
-        })
-        .join("");
-    }
-
     async function updateDbStats() {
       const el = document.getElementById("dbStatsText");
       if (!el) return;
       const mediaKeys = await idbGetAllMediaKeys().catch(() => []);
-      el.textContent = `Posts: ${(appData.posts || []).length} | Chats: ${(appData.chats || []).length} | Media Files: ${mediaKeys.length}`;
+      el.textContent = `Public Posts: ${(appData.posts || []).length} | Pending: ${(appData.pendingPosts || []).length} | Chats: ${(appData.chats || []).length} | Media: ${mediaKeys.length}`;
     }
 
     async function exportDatabaseFile() {
@@ -1811,10 +2079,18 @@
     }
 
     function renderHeaderAndStatus() {
+      renderNotifBadge();
+
+      const pendingCount = (appData.pendingPosts || []).length;
       const roleBadge = document.getElementById("roleBadge");
       if (roleBadge) {
-        roleBadge.textContent = appData.isOwner ? "Owner" : "Member";
-        roleBadge.className = appData.isOwner ? "badge owner" : "badge";
+        if (appData.isOwner) {
+          roleBadge.textContent = pendingCount ? `Owner (${pendingCount} Pending)` : "Owner";
+          roleBadge.className = "badge owner";
+        } else {
+          roleBadge.textContent = "Member";
+          roleBadge.className = "badge";
+        }
       }
 
       const hasCloud = Boolean(getCleanFirebaseBaseUrl());
@@ -1822,13 +2098,6 @@
       if (cloudBadge) {
         cloudBadge.textContent = hasCloud ? "Cloud Connected" : "Local Only";
         cloudBadge.className = hasCloud ? "badge owner" : "badge warn";
-      }
-
-      const permText = document.getElementById("uploadPermText");
-      if (permText) {
-        permText.textContent = canCurrentUserUpload()
-          ? "Post / Video တင်ခွင့် ရှိပါသည်"
-          : "Post / Video တင်ရန် ခွင့်တောင်းရန် လိုအပ်ပါသည်";
       }
 
       const topLikeCount = document.getElementById("topLikeCount");
@@ -1861,8 +2130,8 @@
       const actDesc = document.getElementById("activeStatusDesc");
       if (actDesc) {
         actDesc.textContent = activeOn
-          ? "ON — အခြားသူများ သင့် Active အခြေအနေကို မြင်နိုင်သည်"
-          : "OFF — သင့် Active အခြေအနေကို ဖွက်ထားသည်";
+          ? "ON — အပေါ်ဆုံးတန်းတွင် မီးစိမ်းဖြင့် ပေါ်နေမည်"
+          : "OFF — အပေါ်ဆုံးတန်းတွင် မီးစိမ်း ပိတ်ထားသည်";
       }
     }
 
@@ -1870,6 +2139,13 @@
       document.documentElement.setAttribute("data-theme", appData.theme || "dark");
       const themeLbl = document.getElementById("themeLabel");
       if (themeLbl) themeLbl.textContent = appData.theme === "light" ? "Light Mode" : "Dark Mode";
+
+      const notifBtn = document.getElementById("notifToggleBtn");
+      if (notifBtn) {
+        const on = Boolean(appData.notificationsOn);
+        notifBtn.textContent = on ? "ON" : "OFF";
+        notifBtn.className = on ? "btn-ok btn-sm" : "btn-sm";
+      }
 
       const dbUrlInp = document.getElementById("firebaseDbUrlInput");
       if (dbUrlInp) dbUrlInp.value = appData.cloud?.dbUrl || DEFAULT_CLOUD_DB_URL;
@@ -1901,8 +2177,8 @@
 
     async function renderEverything() {
       renderHeaderAndStatus();
+      renderTopActiveStrip();
       renderSettingsInputs();
-      renderPermissionRequests();
       renderFriendsAndChat();
       renderVoices();
       await updateDbStats();
