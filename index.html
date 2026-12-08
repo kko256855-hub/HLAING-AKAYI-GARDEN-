@@ -587,10 +587,12 @@
     <section id="page-live" class="page">
       <div class="card">
         <div class="row">
-          <h3 style="font-size: 16px;">📡 Live & Voice</h3>
+          <h3 style="font-size: 16px;">📡 Live Preview & Status</h3>
           <span id="liveStatusTag" class="badge">Offline</span>
         </div>
-        <p class="muted" style="margin-top: 4px;">ကင်မရာ/မိုက်ခရိုဖုန်းဖြင့် Live စမ်းသပ်ရန် သို့မဟုတ် Voice Message ပို့ရန်</p>
+        <p class="muted" style="margin-top: 4px;">
+          မိမိဖုန်း ကင်မရာ/မိုက်ခရိုဖုန်း စမ်းသပ်ရန် နှင့် Live status ဖွင့်/ပိတ် ပြောင်းရန် (HTTPS / App Permission လိုအပ်ပါသည်)
+        </p>
         <div class="media-frame">
           <video id="liveVideoEl" autoplay playsinline muted style="max-height: 250px;"></video>
         </div>
@@ -602,13 +604,21 @@
       </div>
 
       <div class="card">
-        <h3 style="font-size: 16px;">🎙 Voice Message (အသံပို့ရန်)</h3>
-        <p class="muted" style="margin-top: 4px;">အသံသွင်းပြီး ချက်ချင်း ထည့်သွင်းနိုင်ပါသည်</p>
+        <h3 style="font-size: 16px;">🎙 Voice Message (Friend ရွေးပြီး အသံသွင်း/သိမ်းရန်)</h3>
+        <p class="muted" style="margin-top: 4px;">
+          Friend ရွေးချယ်ပြီး အသံသွင်းနိုင်ပါသည် (မှတ်ချက် - တိုက်ရိုက် Real-time Call အတွက် WebRTC signaling လိုအပ်ပါသည်)
+        </p>
+
+        <div style="margin-top: 10px;">
+          <label class="muted">ပို့မည့် Friend / အုပ်စု ရွေးချယ်ပါ</label>
+          <select id="voiceFriendSelect" style="margin-top: 4px;"></select>
+        </div>
+
         <div class="row-wrap" style="margin-top: 10px;">
           <button id="recBtn" class="btn-primary btn-sm" onclick="toggleVoiceRecord()">🎤 အသံသွင်းမယ်</button>
           <span id="recStatus" class="muted">အသင့်ရှိသည်</span>
         </div>
-        <div id="voiceList" style="margin-top: 10px;"></div>
+        <div id="voiceList" style="margin-top: 12px;"></div>
       </div>
     </section>
 
@@ -2218,13 +2228,20 @@
 
     async function startLiveCam() {
       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert("ဒီ Browser/WebView မှာ Camera/Mic API မရပါ။ HTTPS link မှ ဖွင့်ပါ သို့မဟုတ် App Permission ဖွင့်ပါ။");
+          return;
+        }
         if (camStream) stopLiveCam();
         camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         const vid = document.getElementById("liveVideoEl");
         vid.srcObject = camStream;
         alert("Camera ဖွင့်ပြီးပါပြီ။");
       } catch (e) {
-        alert("Camera ဖွင့်မရပါ: " + e.message);
+        alert(
+          "Camera ဖွင့်မရပါ: " + e.message +
+          "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Camera/Mic Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
+        );
       }
     }
 
@@ -2246,12 +2263,37 @@
       renderHeaderAndStatus();
     }
 
+    function renderVoiceFriendOptions() {
+      const sel = document.getElementById("voiceFriendSelect");
+      if (!sel) return;
+      const prevVal = sel.value;
+      const friends = appData.friends || [];
+      let opts = `<option value="ALL_GROUP">👥 အားလုံး / My School Group</option>`;
+      for (const f of friends) {
+        const label = f.name || f.id;
+        opts += `<option value="${esc(f.id)}" data-name="${esc(label)}">👤 ${esc(label)}</option>`;
+      }
+      sel.innerHTML = opts;
+      if (prevVal && [...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
     async function toggleVoiceRecord() {
       const btn = document.getElementById("recBtn");
       const statusEl = document.getElementById("recStatus");
+      const sel = document.getElementById("voiceFriendSelect");
+      const targetId = sel ? sel.value : "ALL_GROUP";
+      const targetName = sel && sel.selectedOptions[0]
+        ? (sel.selectedOptions[0].dataset.name || sel.selectedOptions[0].textContent.trim())
+        : "အားလုံး / Group";
 
       if (!isRecording) {
         try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("Microphone API မရပါ။ HTTPS link မှ ဖွင့်ပါ သို့မဟုတ် App Permission ဖွင့်ပါ။");
+            return;
+          }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
           mediaRecorder = new MediaRecorder(stream);
@@ -2263,9 +2305,12 @@
             const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
             const reader = new FileReader();
             reader.onload = async () => {
+              appData.voices = appData.voices || [];
               appData.voices.unshift({
                 id: "v_" + Date.now(),
                 sender: appData.profile.name || appData.userId,
+                toId: targetId,
+                toName: targetName,
                 audioUrl: reader.result,
                 time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
               });
@@ -2277,9 +2322,12 @@
           mediaRecorder.start();
           isRecording = true;
           btn.textContent = "⏹ ရပ်မယ်";
-          statusEl.textContent = "အသံသွင်းနေသည်...";
+          statusEl.textContent = `အသံသွင်းနေသည် (${targetName})...`;
         } catch (e) {
-          alert("Microphone အသုံးပြုခွင့် မရပါ: " + e.message);
+          alert(
+            "Microphone အသုံးပြုခွင့် မရပါ: " + e.message +
+            "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Microphone Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
+          );
         }
       } else {
         isRecording = false;
@@ -2291,7 +2339,15 @@
       }
     }
 
+    async function deleteVoiceMessage(voiceId) {
+      if (!confirm("ဒီ Voice Message ကို ဖျက်မှာ သေချာပါသလား?")) return;
+      appData.voices = (appData.voices || []).filter(v => v.id !== voiceId);
+      await saveData(false);
+      renderVoices();
+    }
+
     function renderVoices() {
+      renderVoiceFriendOptions();
       const box = document.getElementById("voiceList");
       if (!box) return;
       if (!appData.voices || !appData.voices.length) {
@@ -2301,7 +2357,12 @@
       box.innerHTML = appData.voices
         .map(v => `
           <div class="chat-bubble" style="margin-bottom: 8px;">
-            <div class="muted">${esc(v.sender)} • ${esc(v.time)}</div>
+            <div class="row">
+              <div class="muted">
+                <strong>${esc(v.sender)}</strong> → <span>${esc(v.toName || "အားလုံး / Group")}</span> • ${esc(v.time)}
+              </div>
+              <button class="btn-warn btn-sm" style="padding:2px 7px; font-size:11px;" onclick="deleteVoiceMessage('${esc(v.id)}')">🗑 Delete</button>
+            </div>
             <audio controls src="${esc(v.audioUrl)}" style="width: 100%; margin-top: 6px;"></audio>
           </div>
         `)
@@ -2342,6 +2403,7 @@
       addNotification(`Member/Friend အသစ် ခွင့်တောင်း/ထည့်သွင်းခြင်း: ${target}`);
       await saveData(true);
       renderFriendsAndChat();
+      renderVoiceFriendOptions();
       renderNotifBadge();
       alert("Friend Invite ပို့ပြီးပါပြီ!");
     }
@@ -2362,6 +2424,7 @@
       }
       await saveData(true);
       renderFriendsAndChat();
+      renderVoiceFriendOptions();
       renderNotifBadge();
     }
 
