@@ -57,101 +57,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 8px 12px;
+      gap: 8px;
+      padding: 10px 14px;
     }
 
-    .brand-left {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex: 0 0 auto;
-    }
-
-    /* 2-line title: My / School */
-    .brand-two-line {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.08;
+      gap: 8px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 18px;
     }
 
-    .role-pill {
-      display: inline-flex;
-      align-items: center;
+    .logo-box {
+      background: var(--accent);
+      color: #fff;
       padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .role-pill.owner {
-      background: rgba(63, 185, 80, 0.2);
-      color: #56d364;
-      border-color: rgba(63, 185, 80, 0.5);
-    }
-
-    /* Aligned Members, Active, Friends & Active Toggle Row */
-    .header-stats-row {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 5px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      flex: 1;
-    }
-    .header-stats-row::-webkit-scrollbar { display: none; }
-
-    .stat-chip {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 7px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1;
-      white-space: nowrap;
-    }
-
-    .stat-num {
-      color: #56d364;
-      font-weight: 800;
-    }
-
-    .active-toggle-pill {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      line-height: 1;
-      white-space: nowrap;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .active-toggle-pill.is-on {
-      background: rgba(63, 185, 80, 0.2);
-      color: #56d364;
-      border-color: var(--ok);
-      box-shadow: 0 0 10px rgba(63, 185, 80, 0.45);
+      border-radius: 8px;
+      font-size: 13px;
     }
 
     .badge {
@@ -233,20 +156,11 @@
     }
 
     .green-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--ok);
       box-shadow: 0 0 8px var(--ok);
-      flex: 0 0 auto;
-    }
-
-    .off-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      opacity: 0.5;
       flex: 0 0 auto;
     }
 
@@ -269,7 +183,7 @@
     button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); box-shadow: 0 0 10px rgba(63, 185, 80, 0.35); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     .btn-warn { background: var(--warn); color: #fff; border-color: var(--warn); }
     .btn-heart.liked { background: rgba(248, 81, 73, 0.16); color: var(--heart); border-color: var(--heart); }
     .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
@@ -509,37 +423,18 @@
   <input id="galleryFileInput" type="file" accept="image/*,video/*" style="display:none;" onchange="onGalleryFilePicked(event)" />
   <input id="importDbInput" type="file" accept=".json" style="display:none;" onchange="importDatabaseFile(event)" />
 
-  <!-- Top Header -->
+  <!-- Top Header + Category Menu + Top Active Green Bar -->
   <header class="top-header">
     <div class="brand-bar">
-      <div class="brand-left">
-        <div class="brand-two-line">
-          <span>My</span>
-          <span>School</span>
-        </div>
-        <span id="hdrRoleBadge" class="role-pill">Members</span>
+      <div class="brand">
+        <span class="logo-box">MS</span>
+        <span>My School</span>
+        <span id="roleBadge" class="badge">Member</span>
       </div>
-
-      <div class="header-stats-row">
-        <span class="stat-chip">
-          <span class="green-dot"></span>
-          <span>Members</span>
-          <span class="stat-num" id="hdrMembersCount">0</span>
-        </span>
-        <span class="stat-chip">
-          <span class="green-dot"></span>
-          <span>Active</span>
-          <span class="stat-num" id="hdrActiveCount">0</span>
-        </span>
-        <span class="stat-chip">
-          <span class="green-dot"></span>
-          <span>Friends</span>
-          <span class="stat-num" id="hdrFriendsCount">0</span>
-        </span>
-        <button id="hdrActiveSwitchBtn" class="active-toggle-pill is-on" onclick="toggleActiveStatus()" title="Active On / Off">
-          <span class="green-dot"></span>
-          <span id="hdrActiveSwitchText">Active ON</span>
-        </button>
+      <div class="row-wrap">
+        <button class="btn-sm" onclick="openNotationModal()" title="Notation">📌</button>
+        <button class="btn-sm" onclick="openMembersModal()" title="Members">👥</button>
+        <button class="btn-sm" onclick="openNotifModal()">🔔 <span id="notifCountBadge">0</span></button>
       </div>
     </div>
 
@@ -564,9 +459,13 @@
   <main class="container">
     <!-- HOME / FEED PAGE -->
     <section id="page-feed" class="page active">
+      <!-- Owner Alert & Approval Queue (Visible to Owner Only) -->
       <div id="ownerPendingSection" style="display:none;"></div>
+
+      <!-- Own Pending Posts Notice for Members -->
       <div id="myPendingNoticeBox"></div>
 
+      <!-- Search & View Mode Bar -->
       <div class="card" style="padding: 10px 12px; margin-bottom: 12px;">
         <div class="row">
           <input id="topicSearchInput" type="text" placeholder="🔍 ခေါင်းစဉ်ဖြင့် ရှာဖွေရန်..." oninput="renderPosts()" />
@@ -580,6 +479,7 @@
         </div>
       </div>
 
+      <!-- Check Box Notes (Long Press -> Deleted) -->
       <div class="card" style="padding: 12px; margin-bottom: 12px;">
         <div class="row">
           <strong style="font-size: 14px;">☑ Check Box မှတ်စုများ</strong>
@@ -592,6 +492,7 @@
         <div id="checkItemsList" style="margin-top: 8px;"></div>
       </div>
 
+      <!-- Main Public Feed Area -->
       <div id="postsContainer"></div>
     </section>
 
@@ -775,7 +676,7 @@
     </section>
   </main>
 
-  <!-- Upload Modal -->
+  <!-- Upload Modal (Cloudinary + YouTube / Google Drive Link) -->
   <div id="uploadModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -841,7 +742,37 @@
     </div>
   </div>
 
-  <!-- Direct Message Modal -->
+  <!-- Notation Modal -->
+  <div id="notationModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row">
+        <h3 style="font-size: 16px;">📌 Notation (မှတ်စု / အသိပေးချက်)</h3>
+        <button class="btn-sm" onclick="closeNotationModal()">✕</button>
+      </div>
+      <p class="muted" style="margin-top: 6px;">My School အတွက် မှတ်စု / Notation ရေးသားသိမ်းဆည်းရန်</p>
+      <textarea id="notationTextarea" rows="4" placeholder="Notation ရေးပါ..." style="margin-top: 10px;"></textarea>
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn-sm" onclick="closeNotationModal()">ပိတ်မယ်</button>
+        <button class="btn-ok btn-sm" onclick="saveNotation()">သိမ်းမယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Members Modal -->
+  <div id="membersModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row">
+        <h3 style="font-size: 16px;">👥 Members & Owner</h3>
+        <button class="btn-sm" onclick="closeMembersModal()">✕</button>
+      </div>
+      <div id="membersListBox" style="margin-top: 12px;"></div>
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn-primary btn-sm" onclick="closeMembersModal()">ပိတ်မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direct Message (One-to-One Chat) Modal -->
   <div id="dmModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -852,6 +783,21 @@
       <div class="row">
         <input id="dmInput" type="text" placeholder="တစ်ယောက်ချင်း စာရိုက်ပါ..." onkeydown="if(event.key==='Enter') sendDirectMessage()" />
         <button class="btn-primary" onclick="sendDirectMessage()">ပို့မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div id="notifModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row">
+        <h3 style="font-size: 16px;">🔔 Notifications</h3>
+        <button class="btn-sm" onclick="closeNotifModal()">✕</button>
+      </div>
+      <div id="notifListBox" style="margin-top: 12px;"></div>
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn-sm" onclick="clearNotifications()">ရှင်းလင်းမယ်</button>
+        <button class="btn-primary btn-sm" onclick="closeNotifModal()">ပိတ်မယ်</button>
       </div>
     </div>
   </div>
@@ -874,4 +820,1789 @@
       <span>Chat</span>
     </button>
     <button class="nav-item" id="nav-settings" onclick="openPage('settings')">
-      
+      <span>⚙</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <script>
+    const DEFAULT_CLOUD_DB_URL = "https://my-school-projects-2d389-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const CLOUDINARY_CLOUD_NAME = "fvdcmbs7";
+    const CLOUDINARY_UPLOAD_PRESET = "myschool-videos";
+    const DEFAULT_OWNER_SECRET = "MS-OWNER-2026";
+
+    const IDB_NAME = "MySchool_Persistent_DB";
+    const IDB_VERSION = 2;
+    const STORE_META = "app_meta";
+    const STORE_MEDIA = "media_blobs";
+    const MAX_VIDEO_SECONDS = 30 * 60;
+    const MAX_INLINE_MEDIA_BYTES = 1.5 * 1024 * 1024;
+
+    let dbInstance = null;
+    const objectUrlCache = new Map();
+    let cloudPollTimer = null;
+    let activeDmTarget = null;
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function openExternalUrlSafe(url) {
+      const clean = String(url || "").trim();
+      if (!clean) return;
+      try {
+        const win = window.open(clean, "_blank", "noopener,noreferrer");
+        if (!win) window.location.href = clean;
+      } catch (_) {
+        window.location.href = clean;
+      }
+    }
+
+    function optimizeFastVideoUrl(url) {
+      const u = String(url || "").trim();
+      if (!u) return "";
+      if (u.includes("res.cloudinary.com") && u.includes("/video/upload/") && !u.includes("/video/upload/q_auto")) {
+        return u.replace("/video/upload/", "/video/upload/q_auto,f_auto/");
+      }
+      return u;
+    }
+
+    function openIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_META)) {
+            db.createObjectStore(STORE_META);
+          }
+          if (!db.objectStoreNames.contains(STORE_MEDIA)) {
+            db.createObjectStore(STORE_MEDIA);
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function idbPut(storeName, key, val) {
+      const db = await openIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbGet(storeName, key) {
+      const db = await openIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGetAllMediaKeys() {
+      const db = await openIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_MEDIA, "readonly");
+        const req = tx.objectStore(STORE_MEDIA).getAllKeys();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getMediaObjectUrl(mediaId, fallbackDataUrl = "") {
+      if (mediaId) {
+        if (objectUrlCache.has(mediaId)) return objectUrlCache.get(mediaId);
+        const blob = await idbGet(STORE_MEDIA, mediaId);
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          objectUrlCache.set(mediaId, url);
+          return url;
+        }
+      }
+      return fallbackDataUrl || "";
+    }
+
+    function generateUserId() {
+      return "MS-USER-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function parseVideoLink(rawUrl) {
+      const u = String(rawUrl || "").trim();
+      if (!u) return null;
+
+      const ytMatch =
+        u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/) ||
+        u.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
+      if (ytMatch && ytMatch[1]) {
+        return { kind: "youtube", embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}`, rawUrl: u };
+      }
+
+      const gdMatch = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+      if (gdMatch && gdMatch[1]) {
+        return { kind: "gdrive", embedUrl: `https://drive.google.com/file/d/${gdMatch[1]}/preview`, rawUrl: u };
+      }
+
+      if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(u) || u.includes("res.cloudinary.com")) {
+        return { kind: "video_url", embedUrl: optimizeFastVideoUrl(u), rawUrl: u };
+      }
+
+      return { kind: "link", embedUrl: u, rawUrl: u };
+    }
+
+    async function uploadToCloudinary(file) {
+      const resourceType = file && file.type && file.type.startsWith("video/") ? "video" : "image";
+      const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        body: formData
+      });
+      if (!res.ok) {
+        throw new Error(`Cloudinary Upload HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return optimizeFastVideoUrl(data.secure_url || "");
+    }
+
+    const initialData = {
+      theme: "dark",
+      websiteUrl: "https://6855-hub.github.io/",
+      notationText: "My School Notation — စည်းကမ်းနှင့် သင်ခန်းစာ မှတ်စုများ",
+      cloud: {
+        dbUrl: DEFAULT_CLOUD_DB_URL,
+        apiKey: ""
+      },
+      userId: "",
+      activeStatusOn: true,
+      notificationsOn: true,
+      ownerSecretHash: "",
+      isOwner: false,
+      friends: [],
+      friendRequests: [],
+      presenceMap: {},
+      directMessages: {},
+      checkItems: [
+        { id: "chk_1", text: "သင်ခန်းစာ စစ်ဆေးရန် (ဖိနှိပ်ပါက Deleted ဖြစ်မည်)", checked: false, deleted: false }
+      ],
+      notifications: [
+        { id: "n_init", text: "My School စနစ် အဆင်သင့်ဖြစ်ပါပြီ။", time: "ယခု" }
+      ],
+      profile: {
+        name: "My School Member",
+        phone: "",
+        bio: "မူကြို၊ ကျူရှင်၊ စာပေ၊ ဂီတ၊ ပန်းချီ၊ ရုပ်ရှင်၊ သီချင်း"
+      },
+      featuredLikes: 0,
+      featuredHearts: 0,
+      featuredLiked: false,
+      featuredHearted: false,
+      isLive: false,
+      posts: [
+        {
+          id: "ms_welcome_1",
+          category: "စာပေ",
+          topic: "My School ကြိုဆိုလွှာ နှင့် အသုံးပြုပုံ",
+          author: "My School Owner",
+          authorId: "MS-OWNER-MAIN",
+          visibility: "public",
+          approvalStatus: "approved",
+          desc: "My School မှ ကြိုဆိုပါတယ်! (+) ခလုတ်မှ Post / Video တင်နိုင်ပြီး Owner ခွင့်ပြုပြီးနောက် အများအမြင် မြင်ရပါမည်။",
+          mediaType: "none",
+          mediaId: "",
+          mediaDataUrl: "",
+          mediaUrl: "",
+          durationSec: 0,
+          likes: 1,
+          hearts: 1,
+          liked: false,
+          hearted: false,
+          comments: [
+            { author: "ကျောင်းသား", text: "အရမ်းရှင်းလင်းပြီး သုံးရလွယ်ပါတယ် ဆရာ။" }
+          ],
+          time: "ယခု"
+        }
+      ],
+      pendingPosts: [],
+      chats: [
+        { id: "ch_1", sender: "System", senderId: "SYSTEM", text: "My School Chat စတင်ပါပြီ။", time: "ယခု" }
+      ],
+      voices: []
+    };
+
+    async function hashSecret(str) {
+      const enc = new TextEncoder().encode(String(str || "").trim());
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    let appData = structuredClone(initialData);
+    let activeCategory = "All";
+    let feedViewMode = "grouped";
+    let expandedTopics = new Set(["စာပေ||My School ကြိုဆိုလွှာ နှင့် အသုံးပြုပုံ"]);
+    let pickedMedia = { type: "none", file: null, previewUrl: "", name: "", durationSec: 0, dataUrl: "" };
+
+    let camStream = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    function addNotification(msg) {
+      if (!appData.notificationsOn) return;
+      appData.notifications = appData.notifications || [];
+      appData.notifications.unshift({
+        id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 100),
+        text: msg,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      if (appData.notifications.length > 30) {
+        appData.notifications = appData.notifications.slice(0, 30);
+      }
+      renderNotifBadge();
+    }
+
+    function openNotifModal() {
+      const box = document.getElementById("notifListBox");
+      const list = appData.notifications || [];
+      box.innerHTML = list.length
+        ? list.map(n => `
+            <div class="chat-bubble" style="margin-bottom: 8px;">
+              <div>${esc(n.text)}</div>
+              <div class="muted" style="margin-top: 3px;">${esc(n.time)}</div>
+            </div>
+          `).join("")
+        : `<p class="muted">Notification မရှိသေးပါ။</p>`;
+      document.getElementById("notifModal").classList.add("open");
+    }
+
+    function closeNotifModal() {
+      document.getElementById("notifModal").classList.remove("open");
+    }
+
+    async function clearNotifications() {
+      appData.notifications = [];
+      await saveData(false);
+      renderNotifBadge();
+      openNotifModal();
+    }
+
+    function renderNotifBadge() {
+      const el = document.getElementById("notifCountBadge");
+      const pendingExtra = appData.isOwner ? (appData.pendingPosts || []).length : 0;
+      const reqExtra = appData.isOwner ? (appData.friendRequests || []).length : 0;
+      const total = (appData.notifications || []).length + pendingExtra + reqExtra;
+      if (el) el.textContent = String(total);
+    }
+
+    function openNotationModal() {
+      document.getElementById("notationTextarea").value = appData.notationText || "";
+      document.getElementById("notationModal").classList.add("open");
+    }
+
+    function closeNotationModal() {
+      document.getElementById("notationModal").classList.remove("open");
+    }
+
+    async function saveNotation() {
+      appData.notationText = document.getElementById("notationTextarea").value;
+      await saveData(false);
+      closeNotationModal();
+      alert("Notation သိမ်းပြီးပါပြီ!");
+    }
+
+    function openMembersModal() {
+      const box = document.getElementById("membersListBox");
+      const ownerHtml = `
+        <div class="chat-bubble" style="margin-bottom: 8px; border-color: rgba(63, 185, 80, 0.45);">
+          <div class="row">
+            <strong>👑 My School Owner</strong>
+            <span class="badge owner">Owner</span>
+          </div>
+          <div class="muted" style="margin-top: 3px;">ID: MS-OWNER-MAIN</div>
+        </div>
+      `;
+
+      const selfRole = appData.isOwner ? "Owner" : "Member";
+      const selfPhone = appData.profile.phone ? ` • 📞 ${esc(appData.profile.phone)}` : "";
+      const selfHtml = `
+        <div class="chat-bubble" style="margin-bottom: 8px;">
+          <div class="row">
+            <strong>${esc(appData.profile.name || appData.userId)} (You)</strong>
+            <span class="badge ${appData.isOwner ? "owner" : ""}">${selfRole}</span>
+          </div>
+          <div class="muted" style="margin-top: 3px;">ID: ${esc(appData.userId)} • ${appData.activeStatusOn ? "🟢 Active" : "Offline"}${selfPhone}</div>
+        </div>
+      `;
+
+      const friendsHtml = (appData.friends || []).map(f => {
+        const cleanPhone = String(f.phone || "").replace(/[^0-9+]/g, "");
+        return `
+          <div class="chat-bubble" style="margin-bottom: 8px;">
+            <div class="row">
+              <div>
+                <strong>${esc(f.name || f.id)}</strong>
+                <div class="muted">ID: ${esc(f.id)}${f.phone ? ` • ${esc(f.phone)}` : ""}</div>
+              </div>
+              <div class="row-wrap">
+                ${cleanPhone ? `<a class="btn-link btn-ok btn-sm" href="tel:${esc(cleanPhone)}">📞 Call</a>` : ""}
+                <span class="badge">Member</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = ownerHtml + selfHtml + (friendsHtml || `<p class="muted">အခြား Members မရှိသေးပါ။</p>`);
+      document.getElementById("membersModal").classList.add("open");
+    }
+
+    function closeMembersModal() {
+      document.getElementById("membersModal").classList.remove("open");
+    }
+
+    async function addCheckItem() {
+      const inp = document.getElementById("checkItemInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      appData.checkItems = appData.checkItems || [];
+      appData.checkItems.unshift({
+        id: "chk_" + Date.now(),
+        text: txt,
+        checked: false,
+        deleted: false
+      });
+      inp.value = "";
+      await saveData(false);
+      renderCheckItems();
+    }
+
+    async function toggleCheckBoxState(id) {
+      const item = (appData.checkItems || []).find(c => c.id === id);
+      if (!item || item.deleted) return;
+      item.checked = !item.checked;
+      await saveData(false);
+      renderCheckItems();
+    }
+
+    async function markCheckItemDeleted(id) {
+      const item = (appData.checkItems || []).find(c => c.id === id);
+      if (!item || item.deleted) return;
+      item.deleted = true;
+      item.text = item.text + " [Deleted]";
+      await saveData(false);
+      renderCheckItems();
+    }
+
+    function attachLongPress(el, onLongPress) {
+      let timer = null;
+      const start = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => onLongPress(), 550);
+      };
+      const cancel = () => clearTimeout(timer);
+      el.addEventListener("touchstart", start, { passive: true });
+      el.addEventListener("touchend", cancel);
+      el.addEventListener("touchmove", cancel);
+      el.addEventListener("mousedown", start);
+      el.addEventListener("mouseup", cancel);
+      el.addEventListener("mouseleave", cancel);
+      el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        onLongPress();
+      });
+    }
+
+    function renderCheckItems() {
+      const box = document.getElementById("checkItemsList");
+      if (!box) return;
+      const list = appData.checkItems || [];
+      if (!list.length) {
+        box.innerHTML = `<p class="muted">Check Box စာ မရှိသေးပါ။</p>`;
+        return;
+      }
+      box.innerHTML = list.map(c => `
+        <div class="check-row" data-chk-id="${esc(c.id)}">
+          <label class="check-label ${c.deleted ? "deleted-text" : ""}" onclick="toggleCheckBoxState('${esc(c.id)}')">
+            <input type="checkbox" ${c.checked ? "checked" : ""} ${c.deleted ? "disabled" : ""} style="width:auto;" onclick="event.stopPropagation(); toggleCheckBoxState('${esc(c.id)}')" />
+            <span>${esc(c.text)}</span>
+          </label>
+          <span class="badge ${c.deleted ? "warn" : ""}">${c.deleted ? "Deleted" : "Active"}</span>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".check-row").forEach(row => {
+        const cid = row.dataset.chkId;
+        attachLongPress(row, () => markCheckItemDeleted(cid));
+      });
+    }
+
+    function getCleanFirebaseBaseUrl() {
+      const raw = (appData.cloud?.dbUrl || "").trim().replace(/\/+$/, "");
+      if (!raw) return "";
+      return raw;
+    }
+
+    async function cloudFetch(path, method = "GET", body = null) {
+      const base = getCleanFirebaseBaseUrl();
+      if (!base) return null;
+      const authQuery = appData.cloud?.apiKey ? `?auth=${encodeURIComponent(appData.cloud.apiKey)}` : "";
+      const url = `${base}/${path}.json${authQuery}`;
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      if (!res.ok) throw new Error(`Cloud HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    async function pushPresenceToCloud() {
+      if (!appData.userId) return;
+      const entry = {
+        userId: appData.userId,
+        name: appData.profile.name || appData.userId,
+        online: Boolean(appData.activeStatusOn),
+        updatedAt: Date.now(),
+        timeLabel: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      appData.presenceMap[appData.userId] = entry;
+      if (getCleanFirebaseBaseUrl()) {
+        try {
+          await cloudFetch(`myschool_shared/presence/${encodeURIComponent(appData.userId)}`, "PUT", entry);
+        } catch (_) {}
+      }
+    }
+
+    async function syncAllToCloud() {
+      const base = getCleanFirebaseBaseUrl();
+      if (!base) {
+        alert("Firebase Database URL အရင်ထည့်ပြီး သိမ်းပါ။");
+        return;
+      }
+      try {
+        const approvedPublicPosts = (appData.posts || []).filter(
+          p => (p.approvalStatus || "approved") === "approved" && p.visibility !== "private"
+        );
+        await cloudFetch("myschool_shared/posts", "PUT", approvedPublicPosts);
+        await cloudFetch("myschool_shared/pendingPosts", "PUT", appData.pendingPosts || []);
+        await cloudFetch("myschool_shared/friendRequests", "PUT", appData.friendRequests || []);
+        await cloudFetch("myschool_shared/chats", "PUT", appData.chats || []);
+        await pushPresenceToCloud();
+        alert("Cloud Database သို့ Sync လုပ်ပြီးပါပြီ!");
+      } catch (e) {
+        alert("Cloud Sync အမှား: " + e.message);
+      }
+    }
+
+    async function pullSharedFromCloud(showToast = false) {
+      const base = getCleanFirebaseBaseUrl();
+      if (!base) return;
+      try {
+        const [remotePosts, remotePending, remoteRequests, remoteChats, remotePresence] = await Promise.all([
+          cloudFetch("myschool_shared/posts").catch(() => null),
+          cloudFetch("myschool_shared/pendingPosts").catch(() => null),
+          cloudFetch("myschool_shared/friendRequests").catch(() => null),
+          cloudFetch("myschool_shared/chats").catch(() => null),
+          cloudFetch("myschool_shared/presence").catch(() => null)
+        ]);
+
+        let changed = false;
+
+        if (Array.isArray(remotePosts)) {
+          const prevIds = new Set((appData.posts || []).map(x => x.id));
+          const mergedMap = new Map();
+          for (const rp of remotePosts) {
+            if (rp && rp.id && (rp.approvalStatus || "approved") === "approved") {
+              mergedMap.set(rp.id, rp);
+              if (!prevIds.has(rp.id) && rp.authorId !== appData.userId) {
+                addNotification(`Post အသစ် ခွင့်ပြုပြီးပါပြီ: "${rp.topic || "Post"}"`);
+              }
+            }
+          }
+          for (const lp of appData.posts || []) {
+            if (lp && lp.id && !mergedMap.has(lp.id) && lp.visibility === "private") {
+              mergedMap.set(lp.id, lp);
+            }
+          }
+          const mergedList = Array.from(mergedMap.values()).sort((a, b) => {
+            const ta = Number((a.id || "").split("_")[1] || 0);
+            const tb = Number((b.id || "").split("_")[1] || 0);
+            return tb - ta;
+          });
+          if (JSON.stringify(mergedList) !== JSON.stringify(appData.posts)) {
+            appData.posts = mergedList;
+            changed = true;
+          }
+        }
+
+        if (Array.isArray(remotePending)) {
+          const prevPendingCount = (appData.pendingPosts || []).length;
+          if (JSON.stringify(remotePending) !== JSON.stringify(appData.pendingPosts)) {
+            appData.pendingPosts = remotePending;
+            changed = true;
+            if (appData.isOwner && remotePending.length > prevPendingCount) {
+              addNotification(`Owner ခွင့်ပြုရန် Post/Video အသစ် ${remotePending.length} ခု ရောက်နေပါသည်။`);
+            }
+          }
+        }
+
+        if (Array.isArray(remoteRequests)) {
+          const prevReqCount = (appData.friendRequests || []).length;
+          if (JSON.stringify(remoteRequests) !== JSON.stringify(appData.friendRequests)) {
+            appData.friendRequests = remoteRequests;
+            changed = true;
+            if (appData.isOwner && remoteRequests.length > prevReqCount) {
+              addNotification(`Member/Friend ခွင့်တောင်းချက် အသစ် ${remoteRequests.length} ခု ရောက်နေပါသည်။`);
+            }
+          }
+        }
+
+        if (Array.isArray(remoteChats)) {
+          if (JSON.stringify(remoteChats) !== JSON.stringify(appData.chats)) {
+            appData.chats = remoteChats;
+            changed = true;
+          }
+        }
+
+        if (remotePresence && typeof remotePresence === "object") {
+          appData.presenceMap = { ...appData.presenceMap, ...remotePresence };
+          changed = true;
+        }
+
+        if (changed) {
+          await idbPut(STORE_META, "main_state", appData);
+          await renderEverything();
+        } else if (showToast) {
+          alert("Latest Cloud Data ရရှိပြီးပါပြီ။");
+        }
+      } catch (e) {
+        if (showToast) alert("Cloud Refresh အမှား: " + e.message);
+      }
+    }
+
+    function startCloudPolling() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      if (getCleanFirebaseBaseUrl()) {
+        pullSharedFromCloud(false);
+        cloudPollTimer = setInterval(() => pullSharedFromCloud(false), 5000);
+      }
+    }
+
+    async function initApp() {
+      try {
+        await openIndexedDB();
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+        const saved = await idbGet(STORE_META, "main_state");
+        if (saved) {
+          appData = {
+            ...structuredClone(initialData),
+            ...saved,
+            cloud: { ...initialData.cloud, ...(saved.cloud || {}) },
+            profile: { ...initialData.profile, ...(saved.profile || {}) }
+          };
+        }
+
+        if (!appData.cloud || !appData.cloud.dbUrl) {
+          appData.cloud = { ...(appData.cloud || {}), dbUrl: DEFAULT_CLOUD_DB_URL };
+        }
+        if (typeof appData.notificationsOn !== "boolean") {
+          appData.notificationsOn = true;
+        }
+        if (!Array.isArray(appData.pendingPosts)) {
+          appData.pendingPosts = [];
+        }
+        if (!Array.isArray(appData.friendRequests)) {
+          appData.friendRequests = [];
+        }
+        if (!appData.directMessages || typeof appData.directMessages !== "object") {
+          appData.directMessages = {};
+        }
+
+        if (!appData.userId) {
+          appData.userId = generateUserId();
+        }
+        if (!appData.ownerSecretHash) {
+          appData.ownerSecretHash = await hashSecret(DEFAULT_OWNER_SECRET);
+        }
+
+        await saveData(false);
+        await pushPresenceToCloud();
+        startCloudPolling();
+      } catch (err) {
+        console.error(err);
+      }
+      await renderEverything();
+    }
+
+    async function saveData(syncCloud = true) {
+      try {
+        await idbPut(STORE_META, "main_state", appData);
+        await updateDbStats();
+        if (syncCloud && getCleanFirebaseBaseUrl()) {
+          const approvedPublicPosts = (appData.posts || []).filter(
+            p => (p.approvalStatus || "approved") === "approved" && p.visibility !== "private"
+          );
+          cloudFetch("myschool_shared/posts", "PUT", approvedPublicPosts).catch(() => {});
+          cloudFetch("myschool_shared/pendingPosts", "PUT", appData.pendingPosts || []).catch(() => {});
+          cloudFetch("myschool_shared/friendRequests", "PUT", appData.friendRequests || []).catch(() => {});
+          cloudFetch("myschool_shared/chats", "PUT", appData.chats || []).catch(() => {});
+        }
+      } catch (e) {
+        alert("Database သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားပါသည်: " + e.message);
+      }
+    }
+
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec)) return "00:00";
+      const total = Math.floor(sec);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function isFriendWith(targetIdOrName) {
+      if (!targetIdOrName) return false;
+      if (targetIdOrName === appData.userId || targetIdOrName === appData.profile.name) return true;
+      return (appData.friends || []).some(f => f.id === targetIdOrName || f.name === targetIdOrName);
+    }
+
+    function canViewPost(p) {
+      if ((p.approvalStatus || "approved") !== "approved") return false;
+      const vis = p.visibility || "public";
+      if (appData.isOwner) return true;
+      if (p.authorId === appData.userId || (p.author && p.author === appData.profile.name)) return true;
+      if (vis === "public") return true;
+      if (vis === "private") return false;
+      if (vis === "friends") {
+        return isFriendWith(p.authorId) || isFriendWith(p.author);
+      }
+      return true;
+    }
+
+    function openPage(pageKey) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      const page = document.getElementById("page-" + pageKey);
+      if (page) page.classList.add("active");
+      const nav = document.getElementById("nav-" + pageKey);
+      if (nav) nav.classList.add("active");
+      renderEverything();
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === cat);
+      });
+      openPage("feed");
+      renderPosts();
+    }
+
+    function setFeedViewMode(mode) {
+      feedViewMode = mode;
+      document.getElementById("viewGroupedBtn").classList.toggle("btn-primary", mode === "grouped");
+      document.getElementById("viewTimelineBtn").classList.toggle("btn-primary", mode === "timeline");
+      renderPosts();
+    }
+
+    function toggleTopicGroupByEl(el) {
+      const groupKey = el && el.dataset ? el.dataset.groupKey : "";
+      if (!groupKey) return;
+      if (expandedTopics.has(groupKey)) {
+        expandedTopics.delete(groupKey);
+      } else {
+        expandedTopics.add(groupKey);
+      }
+      renderPosts();
+    }
+
+    function handleUploadButtonClick() {
+      if (pickedMedia.previewUrl) URL.revokeObjectURL(pickedMedia.previewUrl);
+      pickedMedia = { type: "none", file: null, previewUrl: "", name: "", durationSec: 0, dataUrl: "" };
+
+      document.getElementById("postTopicInput").value = "";
+      document.getElementById("postVideoLinkInput").value = "";
+      document.getElementById("postDescInput").value = "";
+      document.getElementById("postVisibilitySelect").value = "public";
+      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Fast Load / Cloudinary / YouTube / Google Drive)";
+      const prev = document.getElementById("pickedPreview");
+      prev.style.display = "none";
+      prev.innerHTML = "";
+
+      if (activeCategory !== "All") {
+        document.getElementById("postCategorySelect").value = activeCategory;
+      }
+
+      const uniqueTopics = [...new Set(appData.posts.map(p => p.topic).filter(Boolean))];
+      document.getElementById("existingTopicsList").innerHTML = uniqueTopics
+        .map(t => `<option value="${esc(t)}"></option>`)
+        .join("");
+
+      document.getElementById("uploadModal").classList.add("open");
+    }
+
+    function closeUploadModal() {
+      document.getElementById("uploadModal").classList.remove("open");
+    }
+
+    function openGalleryPicker() {
+      const inp = document.getElementById("galleryFileInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    function onVideoLinkChanged() {
+      const linkVal = document.getElementById("postVideoLinkInput").value.trim();
+      const prev = document.getElementById("pickedPreview");
+      if (!linkVal || pickedMedia.file) return;
+      const parsed = parseVideoLink(linkVal);
+      if (!parsed) return;
+      prev.style.display = "block";
+      if (parsed.kind === "youtube" || parsed.kind === "gdrive") {
+        prev.innerHTML = `<iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe>`;
+      } else if (parsed.kind === "video_url") {
+        prev.innerHTML = `<video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata"></video>`;
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve) => {
+        if (!file || file.size > MAX_INLINE_MEDIA_BYTES) return resolve("");
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onGalleryFilePicked(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const isVid = file.type.startsWith("video/");
+      const isImg = file.type.startsWith("image/");
+      if (!isVid && !isImg) {
+        alert("Gallery ထဲမှ ပုံ သို့မဟုတ် ဗီဒီယို ဖိုင်ကိုသာ ရွေးချယ်ပါ။");
+        return;
+      }
+
+      const tempUrl = URL.createObjectURL(file);
+      const prev = document.getElementById("pickedPreview");
+      const inlineDataUrl = await readFileAsDataUrl(file);
+
+      if (isImg) {
+        if (pickedMedia.previewUrl) URL.revokeObjectURL(pickedMedia.previewUrl);
+        pickedMedia = { type: "image", file, previewUrl: tempUrl, name: file.name, durationSec: 0, dataUrl: inlineDataUrl };
+        document.getElementById("pickedFileLabel").textContent = "ရွေးထားသော ပုံ: " + file.name;
+        prev.style.display = "block";
+        prev.innerHTML = `<img src="${tempUrl}" alt="Selected image" />`;
+        return;
+      }
+
+      const probeVideo = document.createElement("video");
+      probeVideo.preload = "metadata";
+      probeVideo.src = tempUrl;
+
+      probeVideo.onloadedmetadata = () => {
+        const dur = probeVideo.duration || 0;
+        if (dur > MAX_VIDEO_SECONDS) {
+          URL.revokeObjectURL(tempUrl);
+          alert(
+            `ဗီဒီယို ကြာချိန်သည် မိနစ် ၃၀ (30:00) ထက် ကျော်နေပါသည်။\n` +
+            `လက်ရှိဗီဒီယို ကြာချိန်: ${formatDuration(dur)}`
+          );
+          return;
+        }
+
+        if (pickedMedia.previewUrl) URL.revokeObjectURL(pickedMedia.previewUrl);
+        pickedMedia = {
+          type: "video",
+          file,
+          previewUrl: tempUrl,
+          name: file.name,
+          durationSec: Math.round(dur),
+          dataUrl: inlineDataUrl
+        };
+        document.getElementById("pickedFileLabel").textContent =
+          `ရွေးထားသော ဗီဒီယို: ${file.name} (ကြာချိန် - ${formatDuration(dur)} / 30:00)`;
+        prev.style.display = "block";
+        prev.innerHTML = `<video src="${tempUrl}" controls playsinline preload="metadata"></video>`;
+      };
+
+      probeVideo.onerror = () => {
+        URL.revokeObjectURL(tempUrl);
+        alert("ဗီဒီယိုဖိုင် ဖတ်မရပါ။ အခြားဗီဒီယိုဖိုင် ရွေးချယ်ပါ။");
+      };
+    }
+
+    async function publishPost() {
+      const cat = document.getElementById("postCategorySelect").value;
+      const visibility = document.getElementById("postVisibilitySelect").value || "public";
+      const topicInput = document.getElementById("postTopicInput").value.trim();
+      const videoLink = document.getElementById("postVideoLinkInput").value.trim();
+      const desc = document.getElementById("postDescInput").value.trim();
+
+      if (!topicInput && !desc && !videoLink && pickedMedia.type === "none") {
+        alert("ခေါင်းစဉ် ရေးပါ၊ Link ထည့်ပါ သို့မဟုတ် ပုံ/ဗီဒီယို ရွေးချယ်ပါ။");
+        return;
+      }
+
+      const finalTopic = topicInput || (desc ? desc.slice(0, 40) : (pickedMedia.name || "အထွေထွေ ခေါင်းစဉ်"));
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+      btn.textContent = "တင်နေသည်...";
+
+      try {
+        let mediaId = "";
+        let uploadedUrl = videoLink ? optimizeFastVideoUrl(videoLink) : "";
+        let mediaType = videoLink ? "link" : pickedMedia.type;
+
+        if (pickedMedia.file && pickedMedia.type !== "none") {
+          mediaId = "media_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+          await idbPut(STORE_MEDIA, mediaId, pickedMedia.file);
+          objectUrlCache.set(mediaId, URL.createObjectURL(pickedMedia.file));
+          try {
+            const cloudUrl = await uploadToCloudinary(pickedMedia.file);
+            if (cloudUrl) uploadedUrl = cloudUrl;
+          } catch (_) {}
+        }
+
+        const authorName = appData.profile.name || (appData.isOwner ? "My School Owner" : "Member");
+        const postItem = {
+          id: "p_" + Date.now(),
+          category: cat,
+          topic: finalTopic,
+          author: authorName,
+          authorId: appData.userId,
+          visibility,
+          approvalStatus: appData.isOwner ? "approved" : "pending",
+          desc,
+          mediaType,
+          mediaId,
+          mediaDataUrl: pickedMedia.dataUrl || "",
+          mediaUrl: uploadedUrl,
+          durationSec: pickedMedia.durationSec || 0,
+          likes: 0,
+          hearts: 0,
+          liked: false,
+          hearted: false,
+          comments: [],
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+
+        closeUploadModal();
+
+        if (appData.isOwner) {
+          appData.posts.unshift(postItem);
+          expandedTopics.add(`${cat}||${finalTopic}`);
+          addNotification(`${authorName} က "${finalTopic}" Post တင်လိုက်ပါသည်။`);
+          await saveData(true);
+          await renderEverything();
+          alert("Post တင်ပြီးပါပြီ (Public Feed တွင် ပေါ်နေပါပြီ)။");
+        } else {
+          appData.pendingPosts = appData.pendingPosts || [];
+          appData.pendingPosts.unshift(postItem);
+          addNotification(`Owner ဆီ ခွင့်ပြုရန် Post/Video တောင်းဆိုပြီးပါပြီ: "${finalTopic}"`);
+          await saveData(true);
+          await renderEverything();
+          alert("Post တင်ပြီးပါပြီ။ Owner ခွင့်ပြုချက် ရပြီးမှ လူတိုင်းမြင်ရပါမည်။");
+        }
+      } catch (err) {
+        alert("တင်ရာတွင် အမှားဖြစ်ပွားပါသည်: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "တင်မယ်";
+      }
+    }
+
+    async function approvePendingPost(postId) {
+      if (!appData.isOwner) return;
+      const idx = (appData.pendingPosts || []).findIndex(p => p.id === postId);
+      if (idx === -1) return;
+      const item = appData.pendingPosts[idx];
+      appData.pendingPosts.splice(idx, 1);
+      item.approvalStatus = "approved";
+      appData.posts.unshift(item);
+      expandedTopics.add(`${item.category}||${item.topic}`);
+      addNotification(`ခွင့်ပြုပြီးပါပြီ: "${item.topic}"`);
+      await saveData(true);
+      await renderEverything();
+    }
+
+    async function rejectPendingPost(postId) {
+      if (!appData.isOwner) return;
+      if (!confirm("ဒီ Post ကို ဖျက်ချမှာ သေချာပါသလား?")) return;
+      appData.pendingPosts = (appData.pendingPosts || []).filter(p => p.id !== postId);
+      await saveData(true);
+      await renderEverything();
+    }
+
+    async function toggleFeaturedReaction(type) {
+      if (type === "like") {
+        appData.featuredLiked = !appData.featuredLiked;
+        appData.featuredLikes += appData.featuredLiked ? 1 : -1;
+        if (appData.featuredLikes < 0) appData.featuredLikes = 0;
+      } else {
+        appData.featuredHearted = !appData.featuredHearted;
+        appData.featuredHearts += appData.featuredHearted ? 1 : -1;
+        if (appData.featuredHearts < 0) appData.featuredHearts = 0;
+      }
+      await saveData(false);
+      renderHeaderAndStatus();
+    }
+
+    async function togglePostReaction(postId, type) {
+      const p = appData.posts.find(item => item.id === postId);
+      if (!p) return;
+      if (type === "like") {
+        p.liked = !p.liked;
+        p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
+      } else {
+        p.hearted = !p.hearted;
+        p.hearts = Math.max(0, (p.hearts || 0) + (p.hearted ? 1 : -1));
+      }
+      await saveData(true);
+      await renderPosts();
+    }
+
+    async function addComment(postId) {
+      const inp = document.getElementById("cmt_input_" + postId);
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const p = appData.posts.find(item => item.id === postId);
+      if (!p) return;
+      const commenter = appData.profile.name || (appData.isOwner ? "My School Owner" : "Member");
+      p.comments = p.comments || [];
+      p.comments.push({ author: commenter, text: txt });
+      inp.value = "";
+      addNotification(`${commenter} က "${p.topic || "Post"}" တွင် မှတ်ချက်ရေးခဲ့သည်: ${txt}`);
+      await saveData(true);
+      await renderPosts();
+    }
+
+    function visibilityLabel(vis) {
+      if (vis === "friends") return "👥 Friends Only";
+      if (vis === "private") return "🔒 Only Me";
+      return "🌍 Public";
+    }
+
+    async function renderOwnerPendingQueue() {
+      const section = document.getElementById("ownerPendingSection");
+      const myNotice = document.getElementById("myPendingNoticeBox");
+      const pendingList = appData.pendingPosts || [];
+
+      if (myNotice) {
+        const minePending = pendingList.filter(
+          p => p.authorId === appData.userId || (p.author && p.author === appData.profile.name)
+        );
+        myNotice.innerHTML = minePending.length
+          ? `<div class="pending-card">
+               <strong style="font-size: 14px;">⏳ Owner ခွင့်ပြုချက် စောင့်ဆိုင်းနေသော Post (${minePending.length} ခု)</strong>
+               <p class="muted" style="margin-top: 4px;">Owner ခွင့်ပြုပြီးမှသာ အခြားသူများ မြင်ရပါမည်။</p>
+             </div>`
+          : "";
+      }
+
+      if (!section) return;
+      if (!appData.isOwner || !pendingList.length) {
+        section.style.display = "none";
+        section.innerHTML = "";
+        return;
+      }
+
+      section.style.display = "block";
+      const cards = [];
+      for (const p of pendingList) {
+        const safeId = esc(p.id);
+        const mediaUrl = await getMediaObjectUrl(p.mediaId, p.mediaDataUrl || p.mediaUrl);
+        let mediaHtml = "";
+        if (p.mediaType === "image" && mediaUrl) {
+          mediaHtml = `<div class="media-frame"><img src="${esc(mediaUrl)}" alt="Pending image" /></div>`;
+        } else if (p.mediaType === "video" && mediaUrl) {
+          const fastVid = optimizeFastVideoUrl(mediaUrl);
+          mediaHtml = `
+            <div class="media-frame"><video src="${esc(fastVid)}" controls playsinline preload="metadata"></video></div>
+            <span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>
+          `;
+        } else if (p.mediaUrl) {
+          const parsed = parseVideoLink(p.mediaUrl);
+          if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
+            mediaHtml = `<div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>`;
+          } else {
+            mediaHtml = `<div class="code-box" style="margin-top:8px;">${esc(p.mediaUrl)}</div>`;
+          }
+        }
+
+        cards.push(`
+          <div class="pending-card">
+            <div class="row">
+              <div class="row-wrap">
+                <span class="badge warn">🚨 ခွင့်တောင်းချက် (Pending)</span>
+                <span class="badge">${esc(p.category)}</span>
+                <span class="muted">${esc(p.author || "Member")} • ${esc(p.time || "")}</span>
+              </div>
+            </div>
+            <h3 style="font-size: 15px; margin-top: 8px;">${esc(p.topic || "")}</h3>
+            ${p.desc ? `<p style="margin-top: 6px; font-size: 14px; white-space: pre-line;">${esc(p.desc)}</p>` : ""}
+            ${mediaHtml}
+            <div class="row-wrap" style="margin-top: 12px;">
+              <button class="btn-ok btn-sm" onclick="approvePendingPost('${safeId}')">✓ ခွင့်ပြုမယ်</button>
+              <button class="btn-warn btn-sm" onclick="rejectPendingPost('${safeId}')">🗑 ဖျက်ချမယ်</button>
+            </div>
+          </div>
+        `);
+      }
+
+      section.innerHTML = `
+        <div class="card" style="border-color: rgba(210, 153, 34, 0.45);">
+          <h3 style="font-size: 15px; margin-bottom: 10px;">🚨 Owner အချက်ပြ / ခွင့်ပြုရန် စောင့်နေသော Post & Video များ (${pendingList.length})</h3>
+          ${cards.join("")}
+        </div>
+      `;
+    }
+
+    async function renderMediaBlock(p) {
+      const localUrl = await getMediaObjectUrl(p.mediaId, p.mediaDataUrl);
+      const rawEffectiveUrl = p.mediaUrl || localUrl;
+      const effectiveUrl = optimizeFastVideoUrl(rawEffectiveUrl);
+
+      if (p.mediaType === "image" && effectiveUrl) {
+        return `<div class="media-frame"><img src="${esc(effectiveUrl)}" alt="Post image" loading="lazy" /></div>`;
+      }
+      if (p.mediaType === "video" && effectiveUrl) {
+        return `
+          <div class="media-frame"><video src="${esc(effectiveUrl)}" controls playsinline preload="metadata"></video></div>
+          <span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>
+        `;
+      }
+      if (effectiveUrl) {
+        const parsed = parseVideoLink(effectiveUrl);
+        if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
+          return `<div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>`;
+        }
+        if (parsed && parsed.kind === "video_url") {
+          return `<div class="media-frame"><video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata"></video></div>`;
+        }
+        return `<div class="code-box" style="margin-top:8px;"><a href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(effectiveUrl)}')" style="color:var(--accent);">${esc(effectiveUrl)}</a></div>`;
+      }
+      return "";
+    }
+
+    async function renderSinglePostCard(p, showTopicHeading = true) {
+      const safeId = esc(p.id);
+      const mediaHtml = await renderMediaBlock(p);
+
+      const commentsHtml = (p.comments || [])
+        .map(c => `<div class="comment-item"><strong>${esc(c.author)}:</strong> ${esc(c.text)}</div>`)
+        .join("");
+
+      return `
+        <article class="card" style="margin-bottom: 10px;">
+          <div class="row">
+            <div class="row-wrap">
+              <span class="badge">${esc(p.category)}</span>
+              <span class="badge">${visibilityLabel(p.visibility)}</span>
+              <span class="muted">${esc(p.author || "Member")} • ${esc(p.time || "")}</span>
+            </div>
+          </div>
+          ${showTopicHeading ? `<h3 style="font-size: 15px; margin-top: 8px;">${esc(p.topic || "")}</h3>` : ""}
+          ${p.desc ? `<p style="margin-top: 6px; font-size: 14px; line-height: 1.5; white-space: pre-line;">${esc(p.desc)}</p>` : ""}
+          ${mediaHtml}
+          <div class="comment-box">
+            ${commentsHtml}
+            <div class="row" style="margin-top: 6px;">
+              <input id="cmt_input_${safeId}" type="text" placeholder="မှတ်ချက် ရေးရန်..." onkeydown="if(event.key==='Enter') addComment('${safeId}')" />
+              <button class="btn-sm btn-primary" onclick="addComment('${safeId}')">ပို့မယ်</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    async function renderPosts() {
+      await renderOwnerPendingQueue();
+
+      const container = document.getElementById("postsContainer");
+      if (!container) return;
+
+      const q = (document.getElementById("topicSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = (appData.posts || []).filter(p => {
+        if (!canViewPost(p)) return false;
+        if (activeCategory !== "All" && p.category !== activeCategory) return false;
+        if (q) {
+          const hay = `${p.topic || ""} ${p.desc || ""} ${p.category || ""} ${p.author || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card"><p class="muted">ပြသရန် Post မရှိသေးပါ။</p></div>`;
+        return;
+      }
+
+      if (feedViewMode === "timeline") {
+        const cards = await Promise.all(filtered.map(p => renderSinglePostCard(p, true)));
+        container.innerHTML = cards.join("");
+        return;
+      }
+
+      const groups = new Map();
+      for (const p of filtered) {
+        const topicTitle = p.topic || "အထွေထွေ ခေါင်းစဉ်";
+        const key = `${p.category}||${topicTitle}`;
+        if (!groups.has(key)) {
+          groups.set(key, { key, category: p.category, topic: topicTitle, items: [] });
+        }
+        groups.get(key).items.push(p);
+      }
+
+      const groupHtmlList = [];
+      for (const grp of groups.values()) {
+        const isOpen = expandedTopics.has(grp.key) || Boolean(q);
+        const itemsHtml = isOpen
+          ? `<div class="topic-items">${(await Promise.all(grp.items.map(it => renderSinglePostCard(it, false)))).join("")}</div>`
+          : "";
+
+        groupHtmlList.push(`
+          <div class="topic-group-card">
+            <div class="topic-header" data-group-key="${esc(grp.key)}" onclick="toggleTopicGroupByEl(this)">
+              <div>
+                <span class="badge">${esc(grp.category)}</span>
+                <span class="badge">${grp.items.length} Post</span>
+                <div class="topic-title-text" style="margin-top: 6px;">${esc(grp.topic)}</div>
+              </div>
+              <span class="muted">${isOpen ? "▲ ပိတ်မယ်" : "▼ ဖွင့်မယ်"}</span>
+            </div>
+            ${itemsHtml}
+          </div>
+        `);
+      }
+
+      container.innerHTML = groupHtmlList.join("");
+    }
+
+    function renderTopActiveStrip() {
+      const strip = document.getElementById("topActiveStrip");
+      if (!strip) return;
+
+      const onlineUsers = [];
+      if (appData.activeStatusOn) {
+        onlineUsers.push({
+          name: appData.profile.name || appData.userId || "You",
+          isSelf: true
+        });
+      }
+
+      const map = appData.presenceMap || {};
+      for (const key of Object.keys(map)) {
+        const item = map[key];
+        if (!item || item.userId === appData.userId) continue;
+        const fresh = Boolean(item.online) && (Date.now() - (item.updatedAt || 0) < 90000);
+        if (fresh) {
+          onlineUsers.push({
+            name: item.name || item.userId,
+            isSelf: false
+          });
+        }
+      }
+
+      if (!onlineUsers.length) {
+        strip.innerHTML = `<span class="muted">Active မီးစိမ်း OFF ဖြစ်နေသည်</span>`;
+        return;
+      }
+
+      strip.innerHTML = onlineUsers
+        .map(u => `
+          <span class="online-pill">
+            <span class="green-dot"></span>
+            <span>${esc(u.name)}${u.isSelf ? " (You)" : ""}</span>
+          </span>
+        `)
+        .join("");
+    }
+
+    async function startLiveCam() {
+      try {
+        if (camStream) stopLiveCam();
+        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const vid = document.getElementById("liveVideoEl");
+        vid.srcObject = camStream;
+        alert("Camera ဖွင့်ပြီးပါပြီ။");
+      } catch (e) {
+        alert("Camera ဖွင့်မရပါ: " + e.message);
+      }
+    }
+
+    function stopLiveCam() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      const vid = document.getElementById("liveVideoEl");
+      if (vid) vid.srcObject = null;
+      appData.isLive = false;
+      saveData(false);
+      renderHeaderAndStatus();
+    }
+
+    async function toggleLiveFlag() {
+      appData.isLive = !appData.isLive;
+      await saveData(false);
+      renderHeaderAndStatus();
+    }
+
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById("recBtn");
+      const statusEl = document.getElementById("recStatus");
+
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = async () => {
+              appData.voices.unshift({
+                id: "v_" + Date.now(),
+                sender: appData.profile.name || appData.userId,
+                audioUrl: reader.result,
+                time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              });
+              await saveData(false);
+              renderVoices();
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.textContent = "⏹ ရပ်မယ်";
+          statusEl.textContent = "အသံသွင်းနေသည်...";
+        } catch (e) {
+          alert("Microphone အသုံးပြုခွင့် မရပါ: " + e.message);
+        }
+      } else {
+        isRecording = false;
+        btn.textContent = "🎤 အသံသွင်းမယ်";
+        statusEl.textContent = "အသင့်ရှိသည်";
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }
+    }
+
+    function renderVoices() {
+      const box = document.getElementById("voiceList");
+      if (!box) return;
+      if (!appData.voices || !appData.voices.length) {
+        box.innerHTML = `<p class="muted">Voice Message မရှိသေးပါ။</p>`;
+        return;
+      }
+      box.innerHTML = appData.voices
+        .map(v => `
+          <div class="chat-bubble" style="margin-bottom: 8px;">
+            <div class="muted">${esc(v.sender)} • ${esc(v.time)}</div>
+            <audio controls src="${esc(v.audioUrl)}" style="width: 100%; margin-top: 6px;"></audio>
+          </div>
+        `)
+        .join("");
+    }
+
+    async function sendFriendRequest() {
+      const inp = document.getElementById("friendTargetInput");
+      const phoneInp = document.getElementById("friendPhoneInput");
+      const target = inp.value.trim();
+      const phone = phoneInp ? phoneInp.value.trim() : "";
+      if (!target) return;
+      if (target === appData.userId || target === appData.profile.name) {
+        alert("မိမိကိုယ်ကို Invite လုပ်၍ မရပါ။");
+        return;
+      }
+      if (isFriendWith(target)) {
+        alert("Friends စာရင်းထဲ ရှိပြီးသား ဖြစ်ပါသည်။");
+        return;
+      }
+      const reqItem = {
+        id: "freq_" + Date.now(),
+        fromId: appData.userId,
+        fromName: appData.profile.name || appData.userId,
+        targetName: target,
+        phone,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      appData.friendRequests.push(reqItem);
+      appData.friends.push({
+        id: target,
+        name: target,
+        phone,
+        addedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      inp.value = "";
+      if (phoneInp) phoneInp.value = "";
+      addNotification(`Member/Friend အသစ် ခွင့်တောင်း/ထည့်သွင်းခြင်း: ${target}`);
+      await saveData(true);
+      renderFriendsAndChat();
+      renderNotifBadge();
+      alert("Friend Invite ပို့ပြီးပါပြီ!");
+    }
+
+    async function acceptFriendRequest(reqId) {
+      const idx = (appData.friendRequests || []).findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = appData.friendRequests[idx];
+      appData.friendRequests.splice(idx, 1);
+      const fKey = req.fromId || req.fromName;
+      if (!isFriendWith(fKey)) {
+        appData.friends.push({
+          id: fKey,
+          name: req.fromName || req.fromId,
+          phone: req.phone || "",
+          addedAt: "ယခု"
+        });
+      }
+      await saveData(true);
+      renderFriendsAndChat();
+      renderNotifBadge();
+    }
+
+    function isUserOnline(uid, uname) {
+      if (uid === appData.userId || uname === appData.profile.name) {
+        return Boolean(appData.activeStatusOn);
+      }
+      const p = appData.presenceMap?.[uid] || appData.presenceMap?.[uname];
+      if (!p) return false;
+      return Boolean(p.online) && (Date.now() - (p.updatedAt || 0) < 90000);
+    }
+
+    function openDmModal(friendId, friendName) {
+      activeDmTarget = { id: friendId, name: friendName || friendId };
+      document.getElementById("dmTitle").textContent = `✉ ${activeDmTarget.name} သို့ စာပို့`;
+      renderDmMessages();
+      document.getElementById("dmModal").classList.add("open");
+    }
+
+    function closeDmModal() {
+      activeDmTarget = null;
+      document.getElementById("dmModal").classList.remove("open");
+    }
+
+    function renderDmMessages() {
+      const box = document.getElementById("dmMessagesBox");
+      if (!box || !activeDmTarget) return;
+      const key = activeDmTarget.id;
+      const list = (appData.directMessages && appData.directMessages[key]) || [];
+      box.innerHTML = list.length
+        ? list.map(m => `
+            <div class="chat-bubble">
+              <div class="muted"><strong>${esc(m.sender)}</strong> • ${esc(m.time)}</div>
+              <div style="margin-top: 3px;">${esc(m.text)}</div>
+            </div>
+          `).join("")
+        : `<p class="muted">တစ်ယောက်ချင်း စာ မရှိသေးပါ။</p>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendDirectMessage() {
+      if (!activeDmTarget) return;
+      const inp = document.getElementById("dmInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const key = activeDmTarget.id;
+      appData.directMessages = appData.directMessages || {};
+      appData.directMessages[key] = appData.directMessages[key] || [];
+      appData.directMessages[key].push({
+        sender: appData.profile.name || appData.userId,
+        text: txt,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      inp.value = "";
+      await saveData(false);
+      renderDmMessages();
+    }
+
+    function renderFriendsAndChat() {
+      const codeBox = document.getElementById("myInviteCodeBox");
+      if (codeBox) codeBox.textContent = appData.userId;
+
+      const reqBox = document.getElementById("friendRequestsBox");
+      if (reqBox) {
+        const list = appData.friendRequests || [];
+        reqBox.innerHTML = list.length
+          ? list.map(r => `
+              <div class="chat-bubble row" style="margin-bottom: 6px;">
+                <span>${esc(r.fromName || r.fromId)} → ${esc(r.targetName || "")}</span>
+                <button class="btn-ok btn-sm" onclick="acceptFriendRequest('${esc(r.id)}')">လက်ခံမယ်</button>
+              </div>
+            `).join("")
+          : `<p class="muted">တောင်းဆိုချက် မရှိပါ။</p>`;
+      }
+
+      const friends = appData.friends || [];
+      const countEl = document.getElementById("friendsCountLabel");
+      if (countEl) countEl.textContent = String(friends.length);
+
+      const fBox = document.getElementById("friendsListBox");
+      if (fBox) {
+        fBox.innerHTML = friends.length
+          ? friends.map(f => {
+              const online = isUserOnline(f.id, f.name);
+              const cleanPhone = String(f.phone || "").replace(/[^0-9+]/g, "");
+              return `
+                <div class="chat-bubble row" style="margin-bottom: 6px;">
+                  <div class="row-wrap">
+                    ${online ? `<span class="green-dot"></span>` : `<span class="badge">Offline</span>`}
+                    <span>${esc(f.name || f.id)}</span>
+                  </div>
+                  <div class="row-wrap">
+                    ${cleanPhone ? `<a class="btn-link btn-ok btn-sm" href="tel:${esc(cleanPhone)}">📞 Call</a>` : ""}
+                    <button class="btn-primary btn-sm" onclick="openDmModal('${esc(f.id)}', '${esc(f.name || f.id)}')">✉ စာပို့</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<p class="muted">Friend မရှိသေးပါ။</p>`;
+      }
+
+      const chatBox = document.getElementById("chatList");
+      if (chatBox) {
+        chatBox.innerHTML = (appData.chats || [])
+          .map(c => `
+            <div class="chat-bubble">
+              <div class="muted"><strong>${esc(c.sender)}</strong> • ${esc(c.time)}</div>
+              <div style="margin-top: 3px;">${esc(c.text)}</div>
+            </div>
+          `)
+          .join("");
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    async function sendChatMessage() {
+      const inp = document.getElementById("chatTextInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const senderName = appData.profile.name || appData.userId;
+      appData.chats.push({
+        id: "ch_" + Date.now(),
+        sender: senderName,
+        senderId: appData.userId,
+        text: txt,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      inp.value = "";
+      addNotification(`${senderName}: ${txt}`);
+      await saveData(true);
+      renderFriendsAndChat();
+    }
+
+    async function toggleNotificationsSetting() {
+      appData.notificationsOn = !appData.notificationsOn;
+      await saveData(false);
+      renderSettingsInputs();
+    }
+
+    async function requestBrowserPermissions() {
+      const results = [];
+      if ("Notification" in window && Notification.permission !== "granted") {
+        try {
+          const p = await Notification.requestPermission();
+          results.push("Notifications: " + p);
+        } catch (_) {}
+      } else if ("Notification" in window) {
+        results.push("Notifications: " + Notification.permission);
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+          s.getTracks().forEach(t => t.stop());
+          results.push("Camera/Mic: granted");
+        } catch (_) {
+          results.push("Camera/Mic: check app settings");
+        }
+      }
+      alert("Permissions စစ်ဆေးမှု:\n" + (results.join("\n") || "Media/Storage ကို (+) ခလုတ်မှ ရွေးချယ်နိုင်ပါသည်။"));
+    }
+
+    function openOpenWebsiteLink() {
+      const url = (appData.websiteUrl || "https://6855-hub.github.io/").trim();
+      openExternalUrlSafe(url);
+    }
+
+    async function saveCloudConfig() {
+      const urlInp = document.getElementById("firebaseDbUrlInput").value.trim().replace(/\/+$/, "");
+      const keyInp = document.getElementById("firebaseApiKeyInput").value.trim();
+      appData.cloud = {
+        dbUrl: urlInp || DEFAULT_CLOUD_DB_URL,
+        apiKey: keyInp
+      };
+      await saveData(false);
+      await pushPresenceToCloud();
+      startCloudPolling();
+      renderHeaderAndStatus();
+      alert("Cloud Database Config သိမ်းပြီး ချိတ်ဆက်ပြီးပါပြီ!");
+    }
+
+    async function saveWebsiteUrl() {
+      const val = document.getElementById("websiteUrlInput").value.trim();
+      if (!val) return;
+      appData.websiteUrl = val;
+      await saveData(false);
+      renderSettingsInputs();
+      alert("Website လိပ်စာ သိမ်းပြီးပါပြီ!");
+    }
+
+    async function toggleActiveStatus() {
+      appData.activeStatusOn = !appData.activeStatusOn;
+      await saveData(false);
+      await pushPresenceToCloud();
+      renderHeaderAndStatus();
+      renderTopActiveStrip();
+      renderFriendsAndChat();
+    }
+
+    async function toggleThemeMode() {
+      appData.theme = appData.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", appData.theme);
+      await saveData(false);
+      renderSettingsInputs();
+    }
+
+    async function saveProfileInfo() {
+      const nameVal = document.getElementById("profileNameInput").value.trim();
+      const phoneVal = document.getElementById("profilePhoneInput").value.trim();
+      const bioVal = document.getElementById("profileBioInput").value.trim();
+      appData.profile.name = nameVal || "My School Member";
+      appData.profile.phone = phoneVal;
+      appData.profile.bio = bioVal;
+      await saveData(false);
+      await pushPresenceToCloud();
+      renderHeaderAndStatus();
+      renderTopActiveStrip();
+      alert("Profile သိမ်းပြီးပါပြီ!");
+    }
+
+    async function toggleOwnerAccess() {
+      if (appData.isOwner) {
+        appData.isOwner = false;
+        document.getElementById("ownerPinInput").value = "";
+        await saveData(false);
+        renderEverything();
+        alert("Owner အဆင့်မှ ထွက်လိုက်ပါပြီ (Member အဖြစ် ပြောင်းလဲသွားပါသည်)။");
+        return;
+      }
+
+      const entered = document.getElementById("ownerPinInput").value.trim();
+      if (!entered) {
+        alert("Owner Password / PIN ထည့်ပါ။");
+        return;
+      }
+      const enteredHash = await hashSecret(entered);
+      if (enteredHash !== appData.ownerSecretHash) {
+        alert("Owner Password မှားယွင်းနေပါသည်။");
+        return;
+      }
+
+      appData.isOwner = true;
+      document.getElementById("ownerPinInput").value = "";
+      await saveData(false);
+      renderEverything();
+      alert("Owner အဖြစ် အောင်မြင်စွာ ဝင်ရောက်ပြီးပါပြီ!");
+    }
+
+    async function changeOwnerSecretKey() {
+      if (!appData.isOwner) {
+        alert("Owner သာလျှင် Password ပြောင်းလဲနိုင်ပါသည်။");
+        return;
+      }
+      const newKey = document.getElementById("newOwnerKeyInput").value.trim();
+      if (!newKey || newKey.length < 4) {
+        alert("Password အသစ်ကို အနည်းဆုံး 4 လုံး ထည့်ပါ။");
+        return;
+      }
+      appData.ownerSecretHash = await hashSecret(newKey);
+      document.getElementById("newOwnerKeyInput").value = "";
+      await saveData(false);
+      alert("Owner Password အသစ် ပြောင်းလဲပြီးပါပြီ!");
+    }
+
+    async function updateDbStats() {
+      const el = document.getElementById("dbStatsText");
+      if (!el) return;
+      const mediaKeys = await idbGetAllMediaKeys().catch(() => []);
+      el.textContent = `Public Posts: ${(appData.posts || []).length} | Pending: ${(appData.pendingPosts || []).length} | Chats: ${(appData.chats || []).length} | Media: ${mediaKeys.length}`;
+    }
+
+    async function exportDatabaseFile() {
+      const payload = { ...appData, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my-school-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importDatabaseFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON");
+        appData = {
+          ...structuredClone(initialData),
+          ...parsed,
+          cloud: { ...initialData.cloud, ...(parsed.cloud || {}) },
+          profile: { ...initialData.profile, ...(parsed.profile || {}) }
+        };
+        if (!appData.userId) appData.userId = generateUserId();
+        await saveData(false);
+        await renderEverything();
+        alert("Backup ပြန်သွင်းပြီးပါပြီ!");
+      } catch (e) {
+        alert("Backup ဖိုင် ဖတ်မရပါ: " + e.message);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function renderHeaderAndStatus() {
+      renderNotifBadge();
+
+      const pendingCount = (appData.pendingPosts || []).length;
+      const roleBadge = document.getElementById("roleBadge");
+      if (roleBadge) {
+        if (appData.isOwner) {
+          roleBadge.textContent = pendingCount ? `Owner (${pendingCount} Pending)` : "Owner";
+          roleBadge.className = "badge owner";
+        } else {
+          roleBadge.textContent = "Member";
+          roleBadge.className = "badge";
+        }
+      }
+
+      const hasCloud = Boolean(getCleanFirebaseBaseUrl());
+      const cloudBadge = document.getElementById("cloudConnBadge");
+      if (cloudBadge) {
+        cloudBadge.textContent = hasCloud ? "Cloud Connected" : "Local Only";
+        cloudBadge.className = hasCloud ? "badge owner" : "badge warn";
+      }
+
+      const topLikeCount = document.getElementById("topLikeCount");
+      const topHeartCount = document.getElementById("topHeartCount");
+      if (topLikeCount) topLikeCount.textContent = String(appData.featuredLikes || 0);
+      if (topHeartCount) topHeartCount.textContent = String(appData.featuredHearts || 0);
+
+      const topLikeBtn = document.getElementById("topLikeBtn");
+      const topHeartBtn = document.getElementById("topHeartBtn");
+      if (topLikeBtn) topLikeBtn.classList.toggle("btn-primary", Boolean(appData.featuredLiked));
+      if (topHeartBtn) topHeartBtn.classList.toggle("liked", Boolean(appData.featuredHearted));
+
+      const liveTag = document.getElementById("liveStatusTag");
+      if (liveTag) {
+        liveTag.textContent = appData.isLive ? "LIVE" : "Offline";
+        liveTag.className = appData.isLive ? "badge warn" : "badge";
+      }
+
+      const activeOn = Boolean(appData.activeStatusOn);
+      const myActBadge = document.getElementById("myActiveStatusBadge");
+      if (myActBadge) {
+        myActBadge.textContent = activeOn ? "Active: ON (🟢)" : "Active: OFF";
+        myActBadge.className = activeOn ? "btn-ok btn-sm" : "btn-sm";
+      }
+      const actBtn = document.getElementById("activeToggleBtn");
+      if (actBtn) {
+        actBtn.textContent = activeOn ? "Active: ON" : "Active: OFF";
+        actBtn.className = activeOn ? "btn-ok btn-sm" : "btn-sm";
+      }
+      const actDesc = document.getElementById("activeStatusDesc");
+      if (actDesc) {
+        actDesc.textContent = activeOn
+          ? "ON — အပေါ်ဆုံးတန်းတွင် မီးစိမ်းဖြင့် ပေါ်နေမည်"
+          : "OFF — အပေါ်ဆုံးတန်းတွင် မီးစိမ်း ပိတ်ထားသည်";
+      }
+    }
+
+    function renderSettingsInputs() {
+      document.documentElement.setAttribute("data-theme", appData.theme || "dark");
+      const themeLbl = document.getElementById("themeLabel");
+      if (themeLbl) themeLbl.textContent = appData.theme === "light" ? "Light Mode" : "Dark Mode";
+
+      const notifBtn = document.getElementById("notifToggleBtn");
+      if (notifBtn) {
+        const on = Boolean(appData.notificationsOn);
+        notifBtn.textContent = on ? "ON" : "OFF";
+        notifBtn.className = on ? "btn-ok btn-sm" : "btn-sm";
+      }
+
+      const dbUrlInp = document.getElementById("firebaseDbUrlInput");
+      if (dbUrlInp) dbUrlInp.value = appData.cloud?.dbUrl || DEFAULT_CLOUD_DB_URL;
+
+      const apiKeyInp = document.getElementById("firebaseApiKeyInput");
+      if (apiKeyInp) apiKeyInp.value = appData.cloud?.apiKey || "";
+
+      const webInp = document.getElementById("websiteUrlInput");
+      if (webInp) webInp.value = appData.websiteUrl || "";
+
+      const webDisp = document.getElementById("currentWebsiteDisplay");
+      if (webDisp) webDisp.textContent = appData.websiteUrl ? `လက်ရှိ Website: ${appData.websiteUrl}` : "";
+
+      const nameInp = document.getElementById("profileNameInput");
+      if (nameInp) nameInp.value = appData.profile?.name || "";
+
+      const phoneInp = document.getElementById("profilePhoneInput");
+      if (phoneInp) phoneInp.value = appData.profile?.phone || "";
+
+      const bioInp = document.getElementById("profileBioInput");
+      if (bioInp) bioInp.value = appData.profile?.bio || "";
+
+      const ownerBtn = document.getElementById("ownerToggleBtn");
+      if (ownerBtn) {
+        ownerBtn.textContent = appData.isOwner ? "Owner ထွက်မယ်" : "Owner ဝင်မယ်";
+        ownerBtn.className = appData.isOwner ? "btn-warn btn-sm" : "btn-ok btn-sm";
+      }
+
+      const changeBox = document.getElementById("ownerSecretChangeBox");
+      if (changeBox) changeBox.style.display = appData.isOwner ? "block" : "none";
+    }
+
+    async function renderEverything() {
+      renderHeaderAndStatus();
+      renderTopActiveStrip();
+      renderSettingsInputs();
+      renderCheckItems();
+      renderFriendsAndChat();
+      renderVoices();
+      await updateDbStats();
+      await renderPosts();
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
