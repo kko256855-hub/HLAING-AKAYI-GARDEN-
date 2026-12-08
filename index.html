@@ -343,6 +343,28 @@
       font-size: 13px;
     }
 
+    /* Direct Message Left / Right Bubbles */
+    .dm-msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    .dm-msg-row.left {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border-bottom-left-radius: 4px;
+    }
+    .dm-msg-row.right {
+      align-self: flex-end;
+      background: rgba(47, 129, 247, 0.18);
+      border-color: rgba(47, 129, 247, 0.45);
+      border-bottom-right-radius: 4px;
+    }
+
     .check-row {
       display: flex;
       align-items: center;
@@ -2241,14 +2263,32 @@
       if (!box || !activeDmTarget) return;
       const key = activeDmTarget.id;
       const list = (appData.directMessages && appData.directMessages[key]) || [];
-      box.innerHTML = list.length
-        ? list.map(m => `
-            <div class="chat-bubble">
-              <div class="muted"><strong>${esc(m.sender)}</strong> • ${esc(m.time)}</div>
-              <div style="margin-top: 3px;">${esc(m.text)}</div>
-            </div>
-          `).join("")
-        : `<p class="muted">တစ်ယောက်ချင်း စာ မရှိသေးပါ။</p>`;
+
+      if (!list.length) {
+        box.innerHTML = `<p class="muted">တစ်ယောက်ချင်း စာ မရှိသေးပါ။</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map((m, idx) => {
+        const msgId = esc(m.id || ("dm_idx_" + idx));
+        const isMine = (m.senderId && m.senderId === appData.userId) || (!m.senderId && m.side !== "left");
+        const alignClass = isMine ? "right" : "left";
+        const canManage = isMine || appData.isOwner;
+        const actionsHtml = canManage
+          ? `<div class="row-wrap" style="margin-top: 6px; justify-content: flex-end;">
+               <button class="btn-sm" style="padding:2px 7px; font-size:11px;" onclick="editDirectMessage('${msgId}', ${idx})">✏️ Edit</button>
+               <button class="btn-warn btn-sm" style="padding:2px 7px; font-size:11px;" onclick="deleteDirectMessage('${msgId}', ${idx})">🗑 Delete</button>
+             </div>`
+          : "";
+
+        return `
+          <div class="dm-msg-row ${alignClass}">
+            <div class="muted"><strong>${esc(m.sender || (isMine ? "You" : activeDmTarget.name))}</strong> • ${esc(m.time || "")}${m.edited ? " <em>(ပြင်ဆင်ထားသည်)</em>" : ""}</div>
+            <div style="margin-top: 3px; white-space: pre-line;">${esc(m.text)}</div>
+            ${actionsHtml}
+          </div>
+        `;
+      }).join("");
       box.scrollTop = box.scrollHeight;
     }
 
@@ -2261,11 +2301,70 @@
       appData.directMessages = appData.directMessages || {};
       appData.directMessages[key] = appData.directMessages[key] || [];
       appData.directMessages[key].push({
+        id: "dm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         sender: appData.profile.name || appData.userId,
+        senderId: appData.userId,
         text: txt,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       inp.value = "";
+      await saveData(false);
+      renderDmMessages();
+    }
+
+    function findDmIndex(list, msgId, fallbackIdx) {
+      if (msgId && !String(msgId).startsWith("dm_idx_")) {
+        const found = list.findIndex(item => item.id === msgId);
+        if (found !== -1) return found;
+      }
+      return (fallbackIdx >= 0 && fallbackIdx < list.length) ? fallbackIdx : -1;
+    }
+
+    async function editDirectMessage(msgId, fallbackIdx) {
+      if (!activeDmTarget) return;
+      const key = activeDmTarget.id;
+      const list = (appData.directMessages && appData.directMessages[key]) || [];
+      const idx = findDmIndex(list, msgId, fallbackIdx);
+      if (idx === -1) return;
+
+      const target = list[idx];
+      const isMine = (target.senderId && target.senderId === appData.userId) || (!target.senderId && target.side !== "left");
+      if (!isMine && !appData.isOwner) {
+        alert("မိမိပို့ထားသော စာကိုသာ ပြင်ဆင်နိုင်ပါသည်။");
+        return;
+      }
+
+      const updated = prompt("စာသား ပြင်ဆင်ရန်:", target.text);
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (!clean) {
+        alert("စာသား အလွတ်ထား၍ မရပါ။");
+        return;
+      }
+
+      target.text = clean;
+      target.edited = true;
+      await saveData(false);
+      renderDmMessages();
+    }
+
+    async function deleteDirectMessage(msgId, fallbackIdx) {
+      if (!activeDmTarget) return;
+      const key = activeDmTarget.id;
+      const list = (appData.directMessages && appData.directMessages[key]) || [];
+      const idx = findDmIndex(list, msgId, fallbackIdx);
+      if (idx === -1) return;
+
+      const target = list[idx];
+      const isMine = (target.senderId && target.senderId === appData.userId) || (!target.senderId && target.side !== "left");
+      if (!isMine && !appData.isOwner) {
+        alert("မိမိပို့ထားသော စာကိုသာ ဖျက်နိုင်ပါသည်။");
+        return;
+      }
+
+      if (!confirm("ဒီစာကို ဖျက်မှာ သေချာပါသလား?")) return;
+
+      list.splice(idx, 1);
       await saveData(false);
       renderDmMessages();
     }
