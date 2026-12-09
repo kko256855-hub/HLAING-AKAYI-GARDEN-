@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My School</title>
+  <title>My School v1.1.0</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0e1117;
@@ -70,6 +70,16 @@
       font-size: 16px;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .version-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(47, 129, 247, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(47, 129, 247, 0.35);
     }
 
     .header-actions {
@@ -401,10 +411,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 10px;
       margin-bottom: 6px;
       user-select: none;
@@ -416,11 +427,18 @@
       gap: 8px;
       font-size: 13px;
       flex: 1;
+      min-width: 160px;
       cursor: pointer;
     }
     .check-label.deleted-text {
       text-decoration: line-through;
       color: var(--muted);
+    }
+    .check-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .bottom-nav {
@@ -516,6 +534,7 @@
       <div class="brand">
         <span class="logo-box">MS</span>
         <span>My School</span>
+        <span class="version-tag" id="appVersionBadge">v1.1.0</span>
       </div>
       <div class="header-actions">
         <span id="roleBadge" class="badge">Member</span>
@@ -566,11 +585,11 @@
         </div>
       </div>
 
-      <!-- Check Box Notes (Long Press -> Deleted) -->
+      <!-- Check Box Notes (Edit & Delete Buttons + Long Press) -->
       <div class="card" style="padding: 12px; margin-bottom: 12px;">
         <div class="row">
           <strong style="font-size: 14px;">☑ Check Box မှတ်စုများ</strong>
-          <span class="muted">စာကို ဖိနှိပ်ပါက Deleted ဖြစ်မည်</span>
+          <span class="muted">Edit / Delete ခလုတ် သို့မဟုတ် ဖိနှိပ်နိုင်သည်</span>
         </div>
         <div class="row" style="margin-top: 8px;">
           <input id="checkItemInput" type="text" placeholder="မှတ်စု/စာ ထည့်ပါ..." onkeydown="if(event.key==='Enter') addCheckItem()" />
@@ -763,7 +782,10 @@
       </div>
 
       <div class="card">
-        <h3 style="font-size: 16px;">💾 Database စနစ် & အရန်သိမ်းခြင်း</h3>
+        <div class="row">
+          <h3 style="font-size: 16px;">💾 Database စနစ် & Version</h3>
+          <span class="badge owner" id="settingsVersionBadge">Version 1.1.0</span>
+        </div>
         <p class="muted" id="dbStatsText" style="margin-top: 4px;">Database အချက်အလက် စစ်ဆေးနေသည်...</p>
         <div class="row-wrap" style="margin-top: 10px;">
           <button class="btn-primary btn-sm" onclick="exportDatabaseFile()">⬇ Database အရန်သိမ်းမယ် (Backup)</button>
@@ -923,6 +945,7 @@
   </nav>
 
   <script>
+    const APP_VERSION = "1.1.0";
     const DEFAULT_CLOUD_DB_URL = "https://my-school-projects-2d389-default-rtdb.asia-southeast1.firebasedatabase.app";
     const CLOUDINARY_CLOUD_NAME = "fvdcmbs7";
     const CLOUDINARY_UPLOAD_PRESET = "myschool-videos";
@@ -1107,6 +1130,7 @@
     }
 
     const initialData = {
+      appVersion: APP_VERSION,
       theme: "dark",
       websiteUrl: "https://6855-hub.github.io/",
       notationText: "My School Notation — စည်းကမ်းနှင့် သင်ခန်းစာ မှတ်စုများ",
@@ -1124,7 +1148,7 @@
       presenceMap: {},
       directMessages: {},
       checkItems: [
-        { id: "chk_1", text: "သင်ခန်းစာ စစ်ဆေးရန် (ဖိနှိပ်ပါက Deleted ဖြစ်မည်)", checked: false, deleted: false }
+        { id: "chk_1", text: "သင်ခန်းစာ စစ်ဆေးရန် (ဖိနှိပ်ပါက Deleted ဖြစ်မည်)", checked: false, deleted: false, edited: false }
       ],
       notifications: [
         { id: "n_init", text: "My School စနစ် အဆင်သင့်ဖြစ်ပါပြီ။", time: "ယခု" }
@@ -1309,7 +1333,8 @@
         id: "chk_" + Date.now(),
         text: txt,
         checked: false,
-        deleted: false
+        deleted: false,
+        edited: false
       });
       inp.value = "";
       await saveData(false);
@@ -1320,6 +1345,36 @@
       const item = (appData.checkItems || []).find(c => c.id === id);
       if (!item || item.deleted) return;
       item.checked = !item.checked;
+      await saveData(false);
+      renderCheckItems();
+    }
+
+    async function editCheckItem(id) {
+      const item = (appData.checkItems || []).find(c => c.id === id);
+      if (!item) return;
+
+      const updated = prompt("မှတ်စု စာသား ပြင်ဆင်ရန်:", item.text.replace(/\s*\[Deleted\]$/, ""));
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (!clean) {
+        alert("မှတ်စု စာသား အလွတ်ထား၍ မရပါ။");
+        return;
+      }
+
+      item.text = clean;
+      item.deleted = false;
+      item.edited = true;
+      await saveData(false);
+      renderCheckItems();
+    }
+
+    async function deleteCheckItem(id) {
+      const item = (appData.checkItems || []).find(c => c.id === id);
+      if (!item) return;
+
+      if (!confirm(`"${item.text}" ကို ဖျက်မှာ သေချာပါသလား?`)) return;
+
+      appData.checkItems = (appData.checkItems || []).filter(c => c.id !== id);
       await saveData(false);
       renderCheckItems();
     }
@@ -1361,17 +1416,24 @@
         return;
       }
       box.innerHTML = list.map(c => {
+        const safeId = esc(c.id);
         const statusIndicator = c.deleted
           ? `<span class="badge warn">Deleted</span>`
           : `<span class="badge owner" style="display:inline-flex; align-items:center; gap:5px;"><span class="green-dot"></span>Active</span>`;
 
+        const editedTag = c.edited ? ` <em class="muted">(edited)</em>` : "";
+
         return `
-          <div class="check-row" data-chk-id="${esc(c.id)}">
-            <label class="check-label ${c.deleted ? "deleted-text" : ""}" onclick="toggleCheckBoxState('${esc(c.id)}')">
-              <input type="checkbox" ${c.checked ? "checked" : ""} ${c.deleted ? "disabled" : ""} style="width:auto;" onclick="event.stopPropagation(); toggleCheckBoxState('${esc(c.id)}')" />
-              <span>${esc(c.text)}</span>
+          <div class="check-row" data-chk-id="${safeId}">
+            <label class="check-label ${c.deleted ? "deleted-text" : ""}" onclick="toggleCheckBoxState('${safeId}')">
+              <input type="checkbox" ${c.checked ? "checked" : ""} ${c.deleted ? "disabled" : ""} style="width:auto;" onclick="event.stopPropagation(); toggleCheckBoxState('${safeId}')" />
+              <span>${esc(c.text)}${editedTag}</span>
             </label>
-            ${statusIndicator}
+            <div class="check-actions">
+              ${statusIndicator}
+              <button class="btn-sm" style="padding:2px 7px; font-size:11px;" onclick="event.stopPropagation(); editCheckItem('${safeId}')">✏️ Edit</button>
+              <button class="btn-warn btn-sm" style="padding:2px 7px; font-size:11px;" onclick="event.stopPropagation(); deleteCheckItem('${safeId}')">🗑 Delete</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1543,6 +1605,7 @@
           appData = {
             ...structuredClone(initialData),
             ...saved,
+            appVersion: APP_VERSION,
             cloud: { ...initialData.cloud, ...(saved.cloud || {}) },
             profile: { ...initialData.profile, ...(saved.profile || {}) }
           };
@@ -2839,16 +2902,16 @@
       const el = document.getElementById("dbStatsText");
       if (!el) return;
       const mediaKeys = await idbGetAllMediaKeys().catch(() => []);
-      el.textContent = `Public Posts: ${(appData.posts || []).length} | Pending: ${(appData.pendingPosts || []).length} | Chats: ${(appData.chats || []).length} | Media: ${mediaKeys.length}`;
+      el.textContent = `Version: v${APP_VERSION} | Public Posts: ${(appData.posts || []).length} | Pending: ${(appData.pendingPosts || []).length} | Chats: ${(appData.chats || []).length} | Media: ${mediaKeys.length}`;
     }
 
     async function exportDatabaseFile() {
-      const payload = { ...appData, exportedAt: new Date().toISOString() };
+      const payload = { ...appData, appVersion: APP_VERSION, exportedAt: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "my-school-backup.json";
+      a.download = `my-school-v${APP_VERSION}-backup.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2863,6 +2926,7 @@
         appData = {
           ...structuredClone(initialData),
           ...parsed,
+          appVersion: APP_VERSION,
           cloud: { ...initialData.cloud, ...(parsed.cloud || {}) },
           profile: { ...initialData.profile, ...(parsed.profile || {}) }
         };
@@ -2879,6 +2943,11 @@
 
     function renderHeaderAndStatus() {
       renderNotifBadge();
+
+      const verBadge = document.getElementById("appVersionBadge");
+      if (verBadge) verBadge.textContent = `v${APP_VERSION}`;
+      const setVerBadge = document.getElementById("settingsVersionBadge");
+      if (setVerBadge) setVerBadge.textContent = `Version ${APP_VERSION}`;
 
       const pendingCount = (appData.pendingPosts || []).length;
       const roleBadge = document.getElementById("roleBadge");
