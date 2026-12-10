@@ -2185,11 +2185,12 @@
       if (effectiveUrl) {
         const parsed = parseVideoLink(effectiveUrl);
         if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
+          const directBtnStyle = parsed.kind === "youtube" ? ' style="display:none;"' : "";
           return `
             <div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>
             <div class="row" style="margin-top: 6px;">
               <span class="badge">${esc(parsed.label)}</span>
-              <a class="btn-link btn-sm" href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(parsed.rawUrl)}')">🔗 တိုက်ရိုက်ဖွင့်ရန်</a>
+              <a class="btn-link btn-sm"${directBtnStyle} href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(parsed.rawUrl)}')">🔗 တိုက်ရိုက်ဖွင့်ရန်</a>
             </div>
           `;
         }
@@ -2649,7 +2650,7 @@
       if (idx === -1) return;
 
       const target = list[idx];
-      const isMine = (target.senderId && target.senderId === appData.userId) || (!target.senderId && m.side !== "left");
+      const isMine = (target.senderId && target.senderId === appData.userId) || (!target.senderId && target.side !== "left");
       if (!isMine && !appData.isOwner) {
         alert("မိမိပို့ထားသော စာကိုသာ ပြင်ဆင်နိုင်ပါသည်။");
         return;
