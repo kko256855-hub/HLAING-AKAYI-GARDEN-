@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My School v1.1.1</title>
+  <title>My School v1.1.2</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0e1117;
@@ -534,7 +534,7 @@
       <div class="brand">
         <span class="logo-box">MS</span>
         <span>My School</span>
-        <span class="version-tag" id="appVersionBadge">v1.1.1</span>
+        <span class="version-tag" id="appVersionBadge">v1.1.2</span>
       </div>
       <div class="header-actions">
         <span id="roleBadge" class="badge">Member</span>
@@ -784,7 +784,7 @@
       <div class="card">
         <div class="row">
           <h3 style="font-size: 16px;">💾 Database စနစ် & Version</h3>
-          <span class="badge owner" id="settingsVersionBadge">Version 1.1.1</span>
+          <span class="badge owner" id="settingsVersionBadge">Version 1.1.2</span>
         </div>
         <p class="muted" id="dbStatsText" style="margin-top: 4px;">Database အချက်အလက် စစ်ဆေးနေသည်...</p>
         <div class="row-wrap" style="margin-top: 10px;">
@@ -946,7 +946,7 @@
   </nav>
 
   <script>
-    const APP_VERSION = "1.1.1";
+    const APP_VERSION = "1.1.2";
     const DEFAULT_CLOUD_DB_URL = "https://my-school-projects-2d389-default-rtdb.asia-southeast1.firebasedatabase.app";
     const CLOUDINARY_CLOUD_NAME = "fvdcmbs7";
     const CLOUDINARY_UPLOAD_PRESET = "myschool-videos";
@@ -1544,20 +1544,34 @@
 
         if (Array.isArray(remotePosts)) {
           const prevIds = new Set((appData.posts || []).map(x => x.id));
+          const localById = new Map((appData.posts || []).map(x => [x.id, x]));
           const mergedMap = new Map();
+
           for (const rp of remotePosts) {
             if (rp && rp.id && (rp.approvalStatus || "approved") === "approved") {
-              mergedMap.set(rp.id, rp);
+              const lp = localById.get(rp.id);
+              const mergedPost = {
+                ...rp,
+                likes: Math.max(Number(rp.likes || 0), Number(lp?.likes || 0)),
+                hearts: Math.max(Number(rp.hearts || 0), Number(lp?.hearts || 0)),
+                liked: lp ? Boolean(lp.liked) : Boolean(rp.liked),
+                hearted: lp ? Boolean(lp.hearted) : Boolean(rp.hearted)
+              };
+              mergedMap.set(rp.id, mergedPost);
               if (!prevIds.has(rp.id) && rp.authorId !== appData.userId) {
                 addNotification(`Post အသစ် ခွင့်ပြုပြီးပါပြီ: "${rp.topic || "Post"}"`);
               }
             }
           }
+
           for (const lp of appData.posts || []) {
-            if (lp && lp.id && !mergedMap.has(lp.id) && lp.visibility === "private") {
-              mergedMap.set(lp.id, lp);
+            if (lp && lp.id && !mergedMap.has(lp.id)) {
+              if (lp.visibility === "private" || lp.authorId === appData.userId) {
+                mergedMap.set(lp.id, lp);
+              }
             }
           }
+
           const mergedList = Array.from(mergedMap.values()).sort((a, b) => {
             const ta = Number((a.id || "").split("_")[1] || 0);
             const tb = Number((b.id || "").split("_")[1] || 0);
@@ -2045,13 +2059,11 @@
 
     async function toggleFeaturedReaction(type) {
       if (type === "like") {
-        appData.featuredLiked = !appData.featuredLiked;
-        appData.featuredLikes += appData.featuredLiked ? 1 : -1;
-        if (appData.featuredLikes < 0) appData.featuredLikes = 0;
+        appData.featuredLikes = Math.max(0, Number(appData.featuredLikes || 0) + 1);
+        appData.featuredLiked = true;
       } else {
-        appData.featuredHearted = !appData.featuredHearted;
-        appData.featuredHearts += appData.featuredHearted ? 1 : -1;
-        if (appData.featuredHearts < 0) appData.featuredHearts = 0;
+        appData.featuredHearts = Math.max(0, Number(appData.featuredHearts || 0) + 1);
+        appData.featuredHearted = true;
       }
       await saveData(false);
       renderHeaderAndStatus();
@@ -2061,11 +2073,11 @@
       const p = appData.posts.find(item => item.id === postId);
       if (!p) return;
       if (type === "like") {
-        p.liked = !p.liked;
-        p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
+        p.likes = Math.max(0, Number(p.likes || 0) + 1);
+        p.liked = true;
       } else {
-        p.hearted = !p.hearted;
-        p.hearts = Math.max(0, (p.hearts || 0) + (p.hearted ? 1 : -1));
+        p.hearts = Math.max(0, Number(p.hearts || 0) + 1);
+        p.hearted = true;
       }
       await saveData(true);
       await renderPosts();
