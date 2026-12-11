@@ -165,7 +165,6 @@
       border-color: var(--accent);
     }
 
-    /* Top Active Green Strip */
     .active-strip {
       display: flex;
       align-items: center;
@@ -385,7 +384,6 @@
       font-size: 13px;
     }
 
-    /* Direct Message Left / Right Bubbles */
     .dm-msg-row {
       display: flex;
       flex-direction: column;
@@ -555,7 +553,6 @@
       <button class="cat-btn" data-cat="သီချင်း" onclick="selectCategory('သီချင်း')">သီချင်း</button>
     </nav>
 
-    <!-- Active Green Users Strip at Top -->
     <div class="active-strip" id="topActiveStrip">
       <span class="green-dot"></span>
       <span class="muted">Active စစ်ဆေးနေသည်...</span>
@@ -565,13 +562,9 @@
   <main class="container">
     <!-- HOME / FEED PAGE -->
     <section id="page-feed" class="page active">
-      <!-- Owner Alert & Approval Queue (Visible to Owner Only) -->
       <div id="ownerPendingSection" style="display:none;"></div>
-
-      <!-- Own Pending Posts Notice for Members -->
       <div id="myPendingNoticeBox"></div>
 
-      <!-- Search & View Mode Bar -->
       <div class="card" style="padding: 10px 12px; margin-bottom: 12px;">
         <div class="row">
           <input id="topicSearchInput" type="text" placeholder="🔍 ခေါင်းစဉ်ဖြင့် ရှာဖွေရန်..." oninput="renderPosts()" />
@@ -585,7 +578,6 @@
         </div>
       </div>
 
-      <!-- Check Box Notes (Edit & Delete Buttons + Long Press) -->
       <div class="card" style="padding: 12px; margin-bottom: 12px;">
         <div class="row">
           <strong style="font-size: 14px;">☑ Check Box မှတ်စုများ</strong>
@@ -598,7 +590,6 @@
         <div id="checkItemsList" style="margin-top: 8px;"></div>
       </div>
 
-      <!-- Main Public Feed Area -->
       <div id="postsContainer"></div>
     </section>
 
@@ -625,7 +616,7 @@
       <div class="card">
         <h3 style="font-size: 16px;">🎙 Voice Message (Friend ရွေးပြီး အသံသွင်း/သိမ်းရန်)</h3>
         <p class="muted" style="margin-top: 4px;">
-          Friend ရွေးချယ်ပြီး အသံသွင်းနိုင်ပါသည် (မှတ်ချက် - တိုက်ရိုက် Real-time Call အတွက် WebRTC signaling လိုအပ်ပါသည်)
+          Friend ရွေးချယ်ပြီး အသံသွင်းနိုင်ပါသည်
         </p>
 
         <div style="margin-top: 10px;">
@@ -795,7 +786,7 @@
     </section>
   </main>
 
-  <!-- Upload Modal (Cloudinary + YouTube / Google Drive Link) -->
+  <!-- Upload Modal -->
   <div id="uploadModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -804,7 +795,7 @@
       </div>
 
       <p class="muted" style="margin-top: 6px;">
-        * Member များ တင်သော Post/Video သည် Owner ဘက်တွင် ခွင့်ပြုချက် (Alert/Approval) တောင်းပြီး ခွင့်ပြုမှသာ အများအမြင် ပေါ်ပါမည်။
+        * Member များ တင်သော Post/Video သည် Owner ဘက်တွင် ခွင့်ပြုချက် တောင်းပြီး ခွင့်ပြုမှသာ အများအမြင် ပေါ်ပါမည်။
       </p>
 
       <div style="margin-top: 12px;">
@@ -836,14 +827,14 @@
       </div>
 
       <div style="margin-top: 12px;">
-        <label class="muted">YouTube / Google Drive / Video Link (Optional)</label>
-        <input id="postVideoLinkInput" type="text" placeholder="https://youtu.be/... သို့မဟုတ် https://drive.google.com/..." style="margin-top: 4px;" oninput="onVideoLinkChanged()" />
+        <label class="muted">Video / YouTube / Google Drive Link (post.video)</label>
+        <input id="postVideoLinkInput" type="text" placeholder="https://youtu.be/... သို့မဟုတ် https://.../video.mp4" style="margin-top: 4px;" oninput="onVideoLinkChanged()" />
         <div id="videoLinkStatusHint" class="muted" style="margin-top: 4px;"></div>
       </div>
 
       <div style="margin-top: 12px;">
         <button class="btn-primary" style="width: 100%;" onclick="openGalleryPicker()">
-          🖼 Gallery ထဲမှ ပုံ / ဗီဒီယို ရွေးမယ် (Fast Load / Cloudinary)
+          🖼 Gallery ထဲမှ ပုံ / ဗီဒီယို ရွေးမယ် (Cloudinary)
         </button>
         <p id="pickedFileLabel" class="muted" style="margin-top: 6px;">ဖိုင် မရွေးရသေးပါ</p>
       </div>
@@ -892,7 +883,7 @@
     </div>
   </div>
 
-  <!-- Direct Message (One-to-One Chat) Modal -->
+  <!-- Direct Message Modal -->
   <div id="dmModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -958,6 +949,7 @@
     const STORE_MEDIA = "media_blobs";
     const MAX_VIDEO_SECONDS = 30 * 60;
     const MAX_INLINE_MEDIA_BYTES = 1.5 * 1024 * 1024;
+    const POLL_INTERVAL_MS = 30000;
 
     let dbInstance = null;
     const objectUrlCache = new Map();
@@ -1004,8 +996,8 @@
     function normalizeInputUrl(rawUrl) {
       const u = String(rawUrl || "").trim();
       if (!u) return "";
-      if (/^https?:\/\//i.test(u)) return u;
-      if (/^(youtu\.be|www\.youtube\.com|youtube\.com|m\.youtube\.com|music\.youtube\.com|drive\.google\.com|docs\.google\.com)/i.test(u)) {
+      if (/^(https?:\/\/|data:|blob:)/i.test(u)) return u;
+      if (/^(youtu\.be|www\.youtube\.com|youtube\.com|m\.youtube\.com|music\.youtube\.com|drive\.google\.com|docs\.google\.com|res\.cloudinary\.com)/i.test(u)) {
         return "https://" + u;
       }
       return u;
@@ -1082,17 +1074,19 @@
       });
     }
 
-    async function getMediaObjectUrl(mediaId, fallbackDataUrl = "") {
+    async function getMediaObjectUrl(mediaId, fallbackUrl = "") {
       if (mediaId) {
         if (objectUrlCache.has(mediaId)) return objectUrlCache.get(mediaId);
-        const blob = await idbGet(STORE_MEDIA, mediaId);
-        if (blob) {
-          const url = URL.createObjectURL(blob);
-          objectUrlCache.set(mediaId, url);
-          return url;
-        }
+        try {
+          const blob = await idbGet(STORE_MEDIA, mediaId);
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            objectUrlCache.set(mediaId, url);
+            return url;
+          }
+        } catch (_) {}
       }
-      return fallbackDataUrl || "";
+      return fallbackUrl || "";
     }
 
     function generateUserId() {
@@ -1127,7 +1121,7 @@
         };
       }
 
-      if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(u) || u.includes("res.cloudinary.com")) {
+      if (/\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(u) || u.includes("res.cloudinary.com") || u.startsWith("data:video/") || u.startsWith("blob:")) {
         return {
           kind: "video_url",
           label: "Direct Video",
@@ -1151,10 +1145,14 @@
         body: formData
       });
       if (!res.ok) {
-        throw new Error(`Cloudinary Upload HTTP ${res.status}`);
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Cloudinary Upload HTTP ${res.status}: ${errText.slice(0, 120)}`);
       }
       const data = await res.json();
-      return optimizeFastVideoUrl(data.secure_url || "");
+      if (!data.secure_url) {
+        throw new Error("Cloudinary secure_url မရရှိပါ");
+      }
+      return optimizeFastVideoUrl(data.secure_url);
     }
 
     const initialData = {
@@ -1200,11 +1198,12 @@
           authorId: "MS-OWNER-MAIN",
           visibility: "public",
           approvalStatus: "approved",
-          desc: "My School မှ ကြိုဆိုပါတယ်! (+) ခလုတ်မှ Post / Video တင်နိုင်ပြီး Owner ခွင့်ပြုပြီးနောက် အများအမြင် မြင်ရပါမည်။",
+          desc: "My School မှ ကြိုဆိုပါတယ်! (+) ခလုတ်မှ Post / Video တင်နိုင်ပါတယ်။",
           mediaType: "none",
           mediaId: "",
           mediaDataUrl: "",
           mediaUrl: "",
+          video: "",
           durationSec: 0,
           likes: 1,
           hearts: 1,
@@ -1474,7 +1473,6 @@
 
     function getCleanFirebaseBaseUrl() {
       const raw = (appData.cloud?.dbUrl || "").trim().replace(/\/+$/, "");
-      if (!raw) return "";
       return raw;
     }
 
@@ -1488,6 +1486,13 @@
       const res = await fetch(url, opts);
       if (!res.ok) throw new Error(`Cloud HTTP ${res.status}`);
       return await res.json();
+    }
+
+    function normalizeListFromCloud(val) {
+      if (!val) return null;
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === "object") return Object.values(val).filter(Boolean);
+      return null;
     }
 
     async function pushPresenceToCloud() {
@@ -1524,7 +1529,7 @@
         await pushPresenceToCloud();
         alert("Cloud Database သို့ Sync လုပ်ပြီးပါပြီ!");
       } catch (e) {
-        alert("Cloud Sync အမှား: " + e.message);
+        alert("Cloud Sync အမှား (Firebase quota/rules စစ်ပါ): " + e.message);
       }
     }
 
@@ -1532,7 +1537,7 @@
       const base = getCleanFirebaseBaseUrl();
       if (!base) return;
       try {
-        const [remotePosts, remotePending, remoteRequests, remoteChats, remotePresence] = await Promise.all([
+        const [rawPosts, rawPending, rawRequests, rawChats, remotePresence] = await Promise.all([
           cloudFetch("myschool_shared/posts").catch(() => null),
           cloudFetch("myschool_shared/pendingPosts").catch(() => null),
           cloudFetch("myschool_shared/friendRequests").catch(() => null),
@@ -1540,9 +1545,14 @@
           cloudFetch("myschool_shared/presence").catch(() => null)
         ]);
 
+        const remotePosts = normalizeListFromCloud(rawPosts);
+        const remotePending = normalizeListFromCloud(rawPending);
+        const remoteRequests = normalizeListFromCloud(rawRequests);
+        const remoteChats = normalizeListFromCloud(rawChats);
+
         let changed = false;
 
-        if (Array.isArray(remotePosts)) {
+        if (Array.isArray(remotePosts) && remotePosts.length > 0) {
           const prevIds = new Set((appData.posts || []).map(x => x.id));
           const localById = new Map((appData.posts || []).map(x => [x.id, x]));
           const mergedMap = new Map();
@@ -1552,6 +1562,9 @@
               const lp = localById.get(rp.id);
               const mergedPost = {
                 ...rp,
+                video: rp.video || lp?.video || "",
+                mediaUrl: rp.mediaUrl || lp?.mediaUrl || "",
+                mediaDataUrl: rp.mediaDataUrl || lp?.mediaDataUrl || "",
                 likes: Math.max(Number(rp.likes || 0), Number(lp?.likes || 0)),
                 hearts: Math.max(Number(rp.hearts || 0), Number(lp?.hearts || 0)),
                 liked: lp ? Boolean(lp.liked) : Boolean(rp.liked),
@@ -1566,9 +1579,7 @@
 
           for (const lp of appData.posts || []) {
             if (lp && lp.id && !mergedMap.has(lp.id)) {
-              if (lp.visibility === "private" || lp.authorId === appData.userId) {
-                mergedMap.set(lp.id, lp);
-              }
+              mergedMap.set(lp.id, lp);
             }
           }
 
@@ -1583,7 +1594,7 @@
           }
         }
 
-        if (Array.isArray(remotePending)) {
+        if (Array.isArray(remotePending) && remotePending.length > 0) {
           const prevPendingCount = (appData.pendingPosts || []).length;
           if (JSON.stringify(remotePending) !== JSON.stringify(appData.pendingPosts)) {
             appData.pendingPosts = remotePending;
@@ -1594,7 +1605,7 @@
           }
         }
 
-        if (Array.isArray(remoteRequests)) {
+        if (Array.isArray(remoteRequests) && remoteRequests.length > 0) {
           const prevReqCount = (appData.friendRequests || []).length;
           if (JSON.stringify(remoteRequests) !== JSON.stringify(appData.friendRequests)) {
             appData.friendRequests = remoteRequests;
@@ -1605,7 +1616,7 @@
           }
         }
 
-        if (Array.isArray(remoteChats)) {
+        if (Array.isArray(remoteChats) && remoteChats.length > 0) {
           if (JSON.stringify(remoteChats) !== JSON.stringify(appData.chats)) {
             appData.chats = remoteChats;
             changed = true;
@@ -1621,7 +1632,7 @@
           await idbPut(STORE_META, "main_state", appData);
           await renderEverything();
         } else if (showToast) {
-          alert("Latest Cloud Data ရရှိပြီးပါပြီ။");
+          alert("Latest Data ရရှိပြီးပါပြီ။");
         }
       } catch (e) {
         if (showToast) alert("Cloud Refresh အမှား: " + e.message);
@@ -1632,7 +1643,7 @@
       if (cloudPollTimer) clearInterval(cloudPollTimer);
       if (getCleanFirebaseBaseUrl()) {
         pullSharedFromCloud(false);
-        cloudPollTimer = setInterval(() => pullSharedFromCloud(false), 5000);
+        cloudPollTimer = setInterval(() => pullSharedFromCloud(false), POLL_INTERVAL_MS);
       }
     }
 
@@ -1773,7 +1784,7 @@
       document.getElementById("videoLinkStatusHint").textContent = "";
       document.getElementById("postDescInput").value = "";
       document.getElementById("postVisibilitySelect").value = "public";
-      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Fast Load / Cloudinary / YouTube / Google Drive)";
+      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Cloudinary / YouTube / Google Drive / MP4)";
       const prev = document.getElementById("pickedPreview");
       prev.style.display = "none";
       prev.innerHTML = "";
@@ -1920,16 +1931,25 @@
       try {
         let mediaId = "";
         let uploadedUrl = videoLink ? optimizeFastVideoUrl(videoLink) : "";
-        let mediaType = videoLink ? "link" : pickedMedia.type;
+        let mediaType = videoLink ? "video" : pickedMedia.type;
+        let cloudUploadWarning = "";
 
         if (pickedMedia.file && pickedMedia.type !== "none") {
           mediaId = "media_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-          await idbPut(STORE_MEDIA, mediaId, pickedMedia.file);
-          objectUrlCache.set(mediaId, URL.createObjectURL(pickedMedia.file));
+          try {
+            await idbPut(STORE_MEDIA, mediaId, pickedMedia.file);
+            objectUrlCache.set(mediaId, URL.createObjectURL(pickedMedia.file));
+          } catch (_) {}
+
           try {
             const cloudUrl = await uploadToCloudinary(pickedMedia.file);
-            if (cloudUrl) uploadedUrl = cloudUrl;
-          } catch (_) {}
+            if (cloudUrl) {
+              uploadedUrl = cloudUrl;
+              mediaType = pickedMedia.type;
+            }
+          } catch (cloudErr) {
+            cloudUploadWarning = cloudErr.message;
+          }
         }
 
         const authorName = appData.profile.name || (appData.isOwner ? "My School Owner" : "Member");
@@ -1946,6 +1966,7 @@
           mediaId,
           mediaDataUrl: pickedMedia.dataUrl || "",
           mediaUrl: uploadedUrl,
+          video: mediaType === "video" || videoLink ? uploadedUrl : "",
           durationSec: pickedMedia.durationSec || 0,
           likes: 0,
           hearts: 0,
@@ -1962,7 +1983,10 @@
           addNotification(`${authorName} က "${finalTopic}" Post တင်လိုက်ပါသည်။`);
           await saveData(true);
           await renderEverything();
-          alert("Post တင်ပြီးပါပြီ (Public Feed တွင် ပေါ်နေပါပြီ)။");
+          alert(
+            "Post တင်ပြီးပါပြီ!" +
+            (cloudUploadWarning ? `\n(မှတ်ချက် - Cloudinary upload ပြဿနာ: ${cloudUploadWarning})` : "")
+          );
         } else {
           appData.pendingPosts = appData.pendingPosts || [];
           appData.pendingPosts.unshift(postItem);
@@ -1999,13 +2023,22 @@
       const nextDesc = prompt("အသေးစိတ် စာသား ပြင်ဆင်ရန်:", p.desc || "");
       if (nextDesc === null) return;
 
+      const nextVideo = prompt("Video Link (post.video) ပြင်ဆင်ရန်:", p.video || p.mediaUrl || "");
+      if (nextVideo === null) return;
+
+      const cleanVideo = normalizeInputUrl(nextVideo);
       p.topic = cleanTopic;
       p.desc = nextDesc.trim();
+      if (cleanVideo) {
+        p.video = optimizeFastVideoUrl(cleanVideo);
+        p.mediaUrl = p.video;
+        if (!p.mediaType || p.mediaType === "none") p.mediaType = "video";
+      }
       p.edited = true;
 
       await saveData(true);
       await renderPosts();
-      alert("Post စာသား ပြင်ဆင်ပြီးပါပြီ!");
+      alert("Post ပြင်ဆင်ပြီးပါပြီ!");
     }
 
     async function deleteFeedPost(postId) {
@@ -2133,24 +2166,7 @@
       const cards = [];
       for (const p of pendingList) {
         const safeId = esc(p.id);
-        const mediaUrl = await getMediaObjectUrl(p.mediaId, p.mediaDataUrl || p.mediaUrl);
-        let mediaHtml = "";
-        if (p.mediaType === "image" && mediaUrl) {
-          mediaHtml = `<div class="media-frame"><img src="${esc(mediaUrl)}" alt="Pending image" onclick="openImageLightbox(this.src)" /></div>`;
-        } else if (p.mediaType === "video" && mediaUrl) {
-          const fastVid = optimizeFastVideoUrl(mediaUrl);
-          mediaHtml = `
-            <div class="media-frame"><video src="${esc(fastVid)}" controls playsinline preload="metadata"></video></div>
-            <span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>
-          `;
-        } else if (p.mediaUrl) {
-          const parsed = parseVideoLink(p.mediaUrl);
-          if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
-            mediaHtml = `<div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>`;
-          } else {
-            mediaHtml = `<div class="code-box" style="margin-top:8px;">${esc(p.mediaUrl)}</div>`;
-          }
-        }
+        const mediaHtml = await renderMediaBlock(p);
 
         cards.push(`
           <div class="pending-card">
@@ -2181,37 +2197,50 @@
     }
 
     async function renderMediaBlock(p) {
+      const directVideo = p.video || (p.post && p.post.video) || "";
       const localUrl = await getMediaObjectUrl(p.mediaId, p.mediaDataUrl);
-      const rawEffectiveUrl = p.mediaUrl || localUrl;
+      const rawEffectiveUrl = directVideo || p.mediaUrl || localUrl;
       const effectiveUrl = optimizeFastVideoUrl(rawEffectiveUrl);
 
-      if (p.mediaType === "image" && effectiveUrl) {
-        return `<div class="media-frame"><img src="${esc(effectiveUrl)}" alt="Post image" loading="lazy" onclick="openImageLightbox(this.src)" /></div>`;
-      }
-      if (p.mediaType === "video" && effectiveUrl) {
-        return `
-          <div class="media-frame"><video src="${esc(effectiveUrl)}" controls playsinline preload="metadata"></video></div>
-          <span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>
-        `;
-      }
-      if (effectiveUrl) {
+      if (!effectiveUrl) return "";
+
+      if (directVideo) {
         const parsed = parseVideoLink(effectiveUrl);
         if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
-          const directBtnStyle = parsed.kind === "youtube" ? ' style="display:none;"' : "";
-          return `
-            <div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>
-            <div class="row" style="margin-top: 6px;">
-              <span class="badge">${esc(parsed.label)}</span>
-              <a class="btn-link btn-sm"${directBtnStyle} href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(parsed.rawUrl)}')">🔗 တိုက်ရိုက်ဖွင့်ရန်</a>
-            </div>
-          `;
+          return `<div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>`;
         }
-        if (parsed && parsed.kind === "video_url") {
-          return `<div class="media-frame"><video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata"></video></div>`;
-        }
-        return `<div class="code-box" style="margin-top:8px;"><a href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(effectiveUrl)}')" style="color:var(--accent);">${esc(effectiveUrl)}</a></div>`;
+        return `
+          <div class="media-frame"><video src="${esc(effectiveUrl)}" controls playsinline preload="metadata"></video></div>
+          ${p.durationSec ? `<span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>` : ""}
+        `;
       }
-      return "";
+
+      if (p.mediaType === "image") {
+        return `<div class="media-frame"><img src="${esc(effectiveUrl)}" alt="Post image" loading="lazy" onclick="openImageLightbox(this.src)" /></div>`;
+      }
+
+      if (p.mediaType === "video") {
+        return `
+          <div class="media-frame"><video src="${esc(effectiveUrl)}" controls playsinline preload="metadata"></video></div>
+          ${p.durationSec ? `<span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>` : ""}
+        `;
+      }
+
+      const parsed = parseVideoLink(effectiveUrl);
+      if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
+        const directBtnStyle = parsed.kind === "youtube" ? ' style="display:none;"' : "";
+        return `
+          <div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>
+          <div class="row" style="margin-top: 6px;">
+            <span class="badge">${esc(parsed.label)}</span>
+            <a class="btn-link btn-sm"${directBtnStyle} href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(parsed.rawUrl)}')">🔗 တိုက်ရိုက်ဖွင့်ရန်</a>
+          </div>
+        `;
+      }
+      if (parsed && parsed.kind === "video_url") {
+        return `<div class="media-frame"><video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata"></video></div>`;
+      }
+      return `<div class="code-box" style="margin-top:8px;"><a href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(effectiveUrl)}')" style="color:var(--accent);">${esc(effectiveUrl)}</a></div>`;
     }
 
     async function renderSinglePostCard(p, showTopicHeading = true) {
@@ -2377,10 +2406,7 @@
         vid.srcObject = camStream;
         alert("Camera ဖွင့်ပြီးပါပြီ။");
       } catch (e) {
-        alert(
-          "Camera ဖွင့်မရပါ: " + e.message +
-          "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Camera/Mic Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
-        );
+        alert("Camera ဖွင့်မရပါ: " + e.message);
       }
     }
 
@@ -2463,10 +2489,7 @@
           btn.textContent = "⏹ ရပ်မယ်";
           statusEl.textContent = `အသံသွင်းနေသည် (${targetName})...`;
         } catch (e) {
-          alert(
-            "Microphone အသုံးပြုခွင့် မရပါ: " + e.message +
-            "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Microphone Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
-          );
+          alert("Microphone အသုံးပြုခွင့် မရပါ: " + e.message);
         }
       } else {
         isRecording = false;
@@ -2817,7 +2840,7 @@
       if (updatedText === null) return;
       const cleanText = updatedText.trim();
       if (!cleanText) {
-        alert("စာသား အလွတ်ထား၍ မရပါ။ ဖျက်လိုပါက Delete ခလုတ်ကို နှိပ်ပါ။");
+        alert("စာသား အလွတ်ထား၍ မရပါ။");
         return;
       }
 
@@ -2856,10 +2879,7 @@
           const p = await Notification.requestPermission();
           results.push("Notifications: " + p);
         } catch (_) {}
-      } else if ("Notification" in window) {
-        results.push("Notifications: " + Notification.permission);
       }
-
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           const s = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
