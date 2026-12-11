@@ -516,17 +516,14 @@
 </head>
 <body>
 
-  <!-- Image Lightbox Viewer -->
   <div id="imageLightbox" class="lightbox-bg" onclick="closeImageLightbox()">
     <button class="btn-primary lightbox-close" onclick="event.stopPropagation(); closeImageLightbox()">✕ ပိတ်မယ်</button>
     <img id="lightboxImgEl" class="lightbox-img" src="" alt="Full image" onclick="event.stopPropagation()" />
   </div>
 
-  <!-- Hidden File Inputs -->
   <input id="galleryFileInput" type="file" accept="image/*,video/*" style="display:none;" onchange="onGalleryFilePicked(event)" />
   <input id="importDbInput" type="file" accept=".json" style="display:none;" onchange="importDatabaseFile(event)" />
 
-  <!-- Top Header + Category Menu + Top Active Green Bar -->
   <header class="top-header">
     <div class="brand-bar">
       <div class="brand">
@@ -560,7 +557,6 @@
   </header>
 
   <main class="container">
-    <!-- HOME / FEED PAGE -->
     <section id="page-feed" class="page active">
       <div id="ownerPendingSection" style="display:none;"></div>
       <div id="myPendingNoticeBox"></div>
@@ -593,7 +589,6 @@
       <div id="postsContainer"></div>
     </section>
 
-    <!-- LIVE & VOICE PAGE -->
     <section id="page-live" class="page">
       <div class="card">
         <div class="row">
@@ -616,7 +611,7 @@
       <div class="card">
         <h3 style="font-size: 16px;">🎙 Voice Message (Friend ရွေးပြီး အသံသွင်း/သိမ်းရန်)</h3>
         <p class="muted" style="margin-top: 4px;">
-          Friend ရွေးချယ်ပြီး အသံသွင်းနိုင်ပါသည်
+          Friend ရွေးချယ်ပြီး အသံသွင်းနိုင်ပါသည် (မှတ်ချက် - တိုက်ရိုက် Real-time Call အတွက် WebRTC signaling လိုအပ်ပါသည်)
         </p>
 
         <div style="margin-top: 10px;">
@@ -632,7 +627,6 @@
       </div>
     </section>
 
-    <!-- CHAT & FRIENDS PAGE -->
     <section id="page-chat" class="page">
       <div class="card">
         <div class="row">
@@ -670,15 +664,14 @@
       </div>
     </section>
 
-    <!-- SETTINGS PAGE -->
     <section id="page-settings" class="page">
       <div class="card">
         <div class="row">
-          <h3 style="font-size: 16px;">☁ Shared Cloud Database (Firebase) & Cloudinary</h3>
+          <h3 style="font-size: 16px;">☁ Shared Cloud (Supabase + Firebase) & Cloudinary</h3>
           <span id="cloudConnBadge" class="badge owner">Cloud Connected</span>
         </div>
         <p class="muted" style="margin-top: 4px;">
-          Firebase Realtime Database (<code>myschool_shared</code>) နှင့် Cloudinary (<code>fvdcmbs7</code> / <code>myschool-videos</code>) ချိတ်ဆက်ထားပါသည်။
+          Supabase (<code>public.myschool_state</code>)၊ Firebase Realtime Database (<code>myschool_shared</code>) နှင့် Cloudinary (<code>fvdcmbs7</code> / <code>myschool-videos</code>) ပေါင်းစပ်ချိတ်ဆက်ထားပါသည်။
         </p>
         <div style="margin-top: 10px;">
           <label class="muted">Firebase Database URL</label>
@@ -687,6 +680,14 @@
         <div style="margin-top: 10px;">
           <label class="muted">Firebase Web API Key (Optional)</label>
           <input id="firebaseApiKeyInput" type="text" placeholder="AIza..." style="margin-top: 4px;" />
+        </div>
+        <div style="margin-top: 10px;">
+          <label class="muted">Supabase Project URL</label>
+          <input id="supabaseUrlInput" type="text" placeholder="https://eemviieoahzcpprluorm.supabase.co" style="margin-top: 4px;" />
+        </div>
+        <div style="margin-top: 10px;">
+          <label class="muted">Supabase Publishable Key</label>
+          <input id="supabaseKeyInput" type="text" placeholder="sb_publishable_..." style="margin-top: 4px;" />
         </div>
         <div class="row-wrap" style="margin-top: 10px;">
           <button class="btn-primary btn-sm" onclick="saveCloudConfig()">Cloud သိမ်းပြီး ချိတ်ဆက်မယ်</button>
@@ -786,7 +787,6 @@
     </section>
   </main>
 
-  <!-- Upload Modal -->
   <div id="uploadModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -795,7 +795,7 @@
       </div>
 
       <p class="muted" style="margin-top: 6px;">
-        * Member များ တင်သော Post/Video သည် Owner ဘက်တွင် ခွင့်ပြုချက် တောင်းပြီး ခွင့်ပြုမှသာ အများအမြင် ပေါ်ပါမည်။
+        * Member များ တင်သော Post/Video သည် Owner ဘက်တွင် ခွင့်ပြုချက် (Alert/Approval) တောင်းပြီး ခွင့်ပြုမှသာ အများအမြင် ပေါ်ပါမည်။
       </p>
 
       <div style="margin-top: 12px;">
@@ -827,14 +827,14 @@
       </div>
 
       <div style="margin-top: 12px;">
-        <label class="muted">Video / YouTube / Google Drive Link (post.video)</label>
-        <input id="postVideoLinkInput" type="text" placeholder="https://youtu.be/... သို့မဟုတ် https://.../video.mp4" style="margin-top: 4px;" oninput="onVideoLinkChanged()" />
+        <label class="muted">YouTube / Google Drive / Video Link (post.video)</label>
+        <input id="postVideoLinkInput" type="text" placeholder="https://youtu.be/... သို့မဟုတ် https://drive.google.com/..." style="margin-top: 4px;" oninput="onVideoLinkChanged()" />
         <div id="videoLinkStatusHint" class="muted" style="margin-top: 4px;"></div>
       </div>
 
       <div style="margin-top: 12px;">
         <button class="btn-primary" style="width: 100%;" onclick="openGalleryPicker()">
-          🖼 Gallery ထဲမှ ပုံ / ဗီဒီယို ရွေးမယ် (Cloudinary)
+          🖼 Gallery ထဲမှ ပုံ / ဗီဒီယို ရွေးမယ် (Fast Load / Cloudinary)
         </button>
         <p id="pickedFileLabel" class="muted" style="margin-top: 6px;">ဖိုင် မရွေးရသေးပါ</p>
       </div>
@@ -853,7 +853,6 @@
     </div>
   </div>
 
-  <!-- Notation Modal -->
   <div id="notationModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -869,7 +868,6 @@
     </div>
   </div>
 
-  <!-- Members Modal -->
   <div id="membersModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -883,7 +881,6 @@
     </div>
   </div>
 
-  <!-- Direct Message Modal -->
   <div id="dmModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -898,7 +895,6 @@
     </div>
   </div>
 
-  <!-- Notifications Modal -->
   <div id="notifModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -913,7 +909,6 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-feed" onclick="openPage('feed')">
       <span>🏠</span>
@@ -935,10 +930,14 @@
       <span>Settings</span>
     </button>
   </nav>
-
   <script>
     const APP_VERSION = "1.1.2";
     const DEFAULT_CLOUD_DB_URL = "https://my-school-projects-2d389-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const SUPABASE_URL = "https://eemviieoahzcpprluorm.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vfkHDfGlGM2Arp7lQw2C3w__jxaYaof";
+    const SUPABASE_TABLE = "myschool_state";
+    const SUPABASE_ROW_ID = "myschool_v1_1_2_shared";
+
     const CLOUDINARY_CLOUD_NAME = "fvdcmbs7";
     const CLOUDINARY_UPLOAD_PRESET = "myschool-videos";
     const DEFAULT_OWNER_SECRET = "MS-OWNER-2026";
@@ -1074,19 +1073,17 @@
       });
     }
 
-    async function getMediaObjectUrl(mediaId, fallbackUrl = "") {
+    async function getMediaObjectUrl(mediaId, fallbackDataUrl = "") {
       if (mediaId) {
         if (objectUrlCache.has(mediaId)) return objectUrlCache.get(mediaId);
-        try {
-          const blob = await idbGet(STORE_MEDIA, mediaId);
-          if (blob) {
-            const url = URL.createObjectURL(blob);
-            objectUrlCache.set(mediaId, url);
-            return url;
-          }
-        } catch (_) {}
+        const blob = await idbGet(STORE_MEDIA, mediaId);
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          objectUrlCache.set(mediaId, url);
+          return url;
+        }
       }
-      return fallbackUrl || "";
+      return fallbackDataUrl || "";
     }
 
     function generateUserId() {
@@ -1145,14 +1142,10 @@
         body: formData
       });
       if (!res.ok) {
-        const errText = await res.text().catch(() => "");
-        throw new Error(`Cloudinary Upload HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        throw new Error(`Cloudinary Upload HTTP ${res.status}`);
       }
       const data = await res.json();
-      if (!data.secure_url) {
-        throw new Error("Cloudinary secure_url မရရှိပါ");
-      }
-      return optimizeFastVideoUrl(data.secure_url);
+      return optimizeFastVideoUrl(data.secure_url || "");
     }
 
     const initialData = {
@@ -1162,7 +1155,9 @@
       notationText: "My School Notation — စည်းကမ်းနှင့် သင်ခန်းစာ မှတ်စုများ",
       cloud: {
         dbUrl: DEFAULT_CLOUD_DB_URL,
-        apiKey: ""
+        apiKey: "",
+        supabaseUrl: SUPABASE_URL,
+        supabaseKey: SUPABASE_PUBLISHABLE_KEY
       },
       userId: "",
       activeStatusOn: true,
@@ -1198,7 +1193,7 @@
           authorId: "MS-OWNER-MAIN",
           visibility: "public",
           approvalStatus: "approved",
-          desc: "My School မှ ကြိုဆိုပါတယ်! (+) ခလုတ်မှ Post / Video တင်နိုင်ပါတယ်။",
+          desc: "My School မှ ကြိုဆိုပါတယ်! (+) ခလုတ်မှ Post / Video တင်နိုင်ပြီး Owner ခွင့်ပြုပြီးနောက် အများအမြင် မြင်ရပါမည်။",
           mediaType: "none",
           mediaId: "",
           mediaDataUrl: "",
@@ -1237,6 +1232,103 @@
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
+
+    function getSupabaseConfig() {
+      const url = (appData.cloud?.supabaseUrl || SUPABASE_URL || "").trim().replace(/\/+$/, "");
+      const key = (appData.cloud?.supabaseKey || SUPABASE_PUBLISHABLE_KEY || "").trim();
+      return { url, key };
+    }
+
+    function hasSupabaseConfigured() {
+      const { url, key } = getSupabaseConfig();
+      return Boolean(url && key);
+    }
+
+    async function supabaseRequest(method, queryOrPath = "", body = null) {
+      const { url, key } = getSupabaseConfig();
+      if (!url || !key) throw new Error("Supabase URL or Key missing");
+
+      const endpoint = `${url}/rest/v1/${SUPABASE_TABLE}${queryOrPath}`;
+      const headers = {
+        "apikey": key,
+        "Authorization": `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=representation"
+      };
+
+      const opts = { method, headers };
+      if (body !== null) opts.body = JSON.stringify(body);
+
+      const res = await fetch(endpoint, opts);
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => "");
+        throw new Error(`Supabase HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+      }
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
+    }
+
+    function buildSharedBundle() {
+      const approvedPublicPosts = (appData.posts || []).filter(
+        p => (p.approvalStatus || "approved") === "approved" && p.visibility !== "private"
+      );
+      return {
+        posts: approvedPublicPosts,
+        pendingPosts: appData.pendingPosts || [],
+        friendRequests: appData.friendRequests || [],
+        chats: appData.chats || [],
+        presenceMap: appData.presenceMap || {}
+      };
+    }
+
+    async function pushSharedToSupabase(sharedBundle) {
+      if (!hasSupabaseConfigured()) return false;
+      const basePayload = {
+        id: SUPABASE_ROW_ID,
+        updated_at: new Date().toISOString(),
+        data: sharedBundle
+      };
+
+      try {
+        await supabaseRequest("POST", "?on_conflict=id", basePayload);
+        return true;
+      } catch (_) {
+        try {
+          await supabaseRequest("POST", "?on_conflict=id", {
+            id: SUPABASE_ROW_ID,
+            updated_at: new Date().toISOString(),
+            state: sharedBundle
+          });
+          return true;
+        } catch (err2) {
+          console.warn("Supabase push warning:", err2.message);
+          return false;
+        }
+      }
+    }
+
+    async function pullSharedFromSupabase() {
+      if (!hasSupabaseConfigured()) return null;
+      try {
+        const rows = await supabaseRequest("GET", `?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=*&limit=1`);
+        if (!Array.isArray(rows) || !rows.length) return null;
+        const row = rows[0];
+        const payload = row.data || row.state || row.payload || row;
+        if (payload && typeof payload === "object") {
+          return {
+            posts: Array.isArray(payload.posts) ? payload.posts : null,
+            pendingPosts: Array.isArray(payload.pendingPosts) ? payload.pendingPosts : null,
+            friendRequests: Array.isArray(payload.friendRequests) ? payload.friendRequests : null,
+            chats: Array.isArray(payload.chats) ? payload.chats : null,
+            presenceMap: payload.presenceMap && typeof payload.presenceMap === "object" ? payload.presenceMap : null
+          };
+        }
+        return null;
+      } catch (err) {
+        console.warn("Supabase pull warning:", err.message);
+        return null;
+      }
+    }
 
     function addNotification(msg) {
       if (!appData.notificationsOn) return;
@@ -1473,7 +1565,7 @@
 
     function getCleanFirebaseBaseUrl() {
       const raw = (appData.cloud?.dbUrl || "").trim().replace(/\/+$/, "");
-      return raw;
+      return raw || "";
     }
 
     async function cloudFetch(path, method = "GET", body = null) {
@@ -1513,135 +1605,173 @@
     }
 
     async function syncAllToCloud() {
-      const base = getCleanFirebaseBaseUrl();
-      if (!base) {
-        alert("Firebase Database URL အရင်ထည့်ပြီး သိမ်းပါ။");
+      const hasFirebase = Boolean(getCleanFirebaseBaseUrl());
+      const hasSupa = hasSupabaseConfigured();
+      if (!hasFirebase && !hasSupa) {
+        alert("Firebase URL သို့မဟုတ် Supabase Config ရှိရန် လိုအပ်ပါသည်။");
         return;
       }
-      try {
-        const approvedPublicPosts = (appData.posts || []).filter(
-          p => (p.approvalStatus || "approved") === "approved" && p.visibility !== "private"
-        );
-        await cloudFetch("myschool_shared/posts", "PUT", approvedPublicPosts);
-        await cloudFetch("myschool_shared/pendingPosts", "PUT", appData.pendingPosts || []);
-        await cloudFetch("myschool_shared/friendRequests", "PUT", appData.friendRequests || []);
-        await cloudFetch("myschool_shared/chats", "PUT", appData.chats || []);
-        await pushPresenceToCloud();
-        alert("Cloud Database သို့ Sync လုပ်ပြီးပါပြီ!");
-      } catch (e) {
-        alert("Cloud Sync အမှား (Firebase quota/rules စစ်ပါ): " + e.message);
+
+      const bundle = buildSharedBundle();
+      const results = [];
+
+      if (hasFirebase) {
+        try {
+          await cloudFetch("myschool_shared/posts", "PUT", bundle.posts);
+          await cloudFetch("myschool_shared/pendingPosts", "PUT", bundle.pendingPosts);
+          await cloudFetch("myschool_shared/friendRequests", "PUT", bundle.friendRequests);
+          await cloudFetch("myschool_shared/chats", "PUT", bundle.chats);
+          await pushPresenceToCloud();
+          results.push("Firebase ✓");
+        } catch (e) {
+          results.push("Firebase ✕ (" + e.message + ")");
+        }
       }
+
+      if (hasSupa) {
+        const ok = await pushSharedToSupabase(bundle);
+        results.push(ok ? "Supabase ✓" : "Supabase ✕");
+      }
+
+      alert("Cloud Sync ရလဒ်:\n" + results.join("\n"));
+    }
+
+    function mergePostsIntoAppData(incomingPosts) {
+      if (!Array.isArray(incomingPosts) || !incomingPosts.length) return false;
+      const prevIds = new Set((appData.posts || []).map(x => x.id));
+      const localById = new Map((appData.posts || []).map(x => [x.id, x]));
+      const mergedMap = new Map();
+
+      for (const rp of incomingPosts) {
+        if (rp && rp.id && (rp.approvalStatus || "approved") === "approved") {
+          const lp = localById.get(rp.id);
+          const mergedPost = {
+            ...rp,
+            video: rp.video || lp?.video || "",
+            mediaUrl: rp.mediaUrl || lp?.mediaUrl || "",
+            mediaDataUrl: rp.mediaDataUrl || lp?.mediaDataUrl || "",
+            likes: Math.max(Number(rp.likes || 0), Number(lp?.likes || 0)),
+            hearts: Math.max(Number(rp.hearts || 0), Number(lp?.hearts || 0)),
+            liked: lp ? Boolean(lp.liked) : Boolean(rp.liked),
+            hearted: lp ? Boolean(lp.hearted) : Boolean(rp.hearted)
+          };
+          mergedMap.set(rp.id, mergedPost);
+          if (!prevIds.has(rp.id) && rp.authorId !== appData.userId) {
+            addNotification(`Post အသစ် ခွင့်ပြုပြီးပါပြီ: "${rp.topic || "Post"}"`);
+          }
+        }
+      }
+
+      for (const lp of appData.posts || []) {
+        if (lp && lp.id && !mergedMap.has(lp.id)) {
+          if (lp.visibility === "private" || lp.authorId === appData.userId) {
+            mergedMap.set(lp.id, lp);
+          }
+        }
+      }
+
+      const mergedList = Array.from(mergedMap.values()).sort((a, b) => {
+        const ta = Number((a.id || "").split("_")[1] || 0);
+        const tb = Number((b.id || "").split("_")[1] || 0);
+        return tb - ta;
+      });
+      if (JSON.stringify(mergedList) !== JSON.stringify(appData.posts)) {
+        appData.posts = mergedList;
+        return true;
+      }
+      return false;
     }
 
     async function pullSharedFromCloud(showToast = false) {
-      const base = getCleanFirebaseBaseUrl();
-      if (!base) return;
-      try {
-        const [rawPosts, rawPending, rawRequests, rawChats, remotePresence] = await Promise.all([
-          cloudFetch("myschool_shared/posts").catch(() => null),
-          cloudFetch("myschool_shared/pendingPosts").catch(() => null),
-          cloudFetch("myschool_shared/friendRequests").catch(() => null),
-          cloudFetch("myschool_shared/chats").catch(() => null),
-          cloudFetch("myschool_shared/presence").catch(() => null)
-        ]);
+      const hasFirebase = Boolean(getCleanFirebaseBaseUrl());
+      const hasSupa = hasSupabaseConfigured();
+      if (!hasFirebase && !hasSupa) return;
 
-        const remotePosts = normalizeListFromCloud(rawPosts);
-        const remotePending = normalizeListFromCloud(rawPending);
-        const remoteRequests = normalizeListFromCloud(rawRequests);
-        const remoteChats = normalizeListFromCloud(rawChats);
+      let remotePosts = null;
+      let remotePending = null;
+      let remoteRequests = null;
+      let remoteChats = null;
+      let remotePresence = null;
 
-        let changed = false;
+      if (hasFirebase) {
+        try {
+          const [rawPosts, rawPending, rawRequests, rawChats, fbPresence] = await Promise.all([
+            cloudFetch("myschool_shared/posts").catch(() => null),
+            cloudFetch("myschool_shared/pendingPosts").catch(() => null),
+            cloudFetch("myschool_shared/friendRequests").catch(() => null),
+            cloudFetch("myschool_shared/chats").catch(() => null),
+            cloudFetch("myschool_shared/presence").catch(() => null)
+          ]);
+          remotePosts = normalizeListFromCloud(rawPosts);
+          remotePending = normalizeListFromCloud(rawPending);
+          remoteRequests = normalizeListFromCloud(rawRequests);
+          remoteChats = normalizeListFromCloud(rawChats);
+          remotePresence = fbPresence;
+        } catch (_) {}
+      }
 
-        if (Array.isArray(remotePosts) && remotePosts.length > 0) {
-          const prevIds = new Set((appData.posts || []).map(x => x.id));
-          const localById = new Map((appData.posts || []).map(x => [x.id, x]));
-          const mergedMap = new Map();
+      if (!remotePosts && hasSupa) {
+        const supaData = await pullSharedFromSupabase();
+        if (supaData) {
+          remotePosts = supaData.posts;
+          remotePending = remotePending || supaData.pendingPosts;
+          remoteRequests = remoteRequests || supaData.friendRequests;
+          remoteChats = remoteChats || supaData.chats;
+          remotePresence = remotePresence || supaData.presenceMap;
+        }
+      }
 
-          for (const rp of remotePosts) {
-            if (rp && rp.id && (rp.approvalStatus || "approved") === "approved") {
-              const lp = localById.get(rp.id);
-              const mergedPost = {
-                ...rp,
-                video: rp.video || lp?.video || "",
-                mediaUrl: rp.mediaUrl || lp?.mediaUrl || "",
-                mediaDataUrl: rp.mediaDataUrl || lp?.mediaDataUrl || "",
-                likes: Math.max(Number(rp.likes || 0), Number(lp?.likes || 0)),
-                hearts: Math.max(Number(rp.hearts || 0), Number(lp?.hearts || 0)),
-                liked: lp ? Boolean(lp.liked) : Boolean(rp.liked),
-                hearted: lp ? Boolean(lp.hearted) : Boolean(rp.hearted)
-              };
-              mergedMap.set(rp.id, mergedPost);
-              if (!prevIds.has(rp.id) && rp.authorId !== appData.userId) {
-                addNotification(`Post အသစ် ခွင့်ပြုပြီးပါပြီ: "${rp.topic || "Post"}"`);
-              }
-            }
-          }
+      let changed = false;
 
-          for (const lp of appData.posts || []) {
-            if (lp && lp.id && !mergedMap.has(lp.id)) {
-              mergedMap.set(lp.id, lp);
-            }
-          }
+      if (mergePostsIntoAppData(remotePosts)) {
+        changed = true;
+      }
 
-          const mergedList = Array.from(mergedMap.values()).sort((a, b) => {
-            const ta = Number((a.id || "").split("_")[1] || 0);
-            const tb = Number((b.id || "").split("_")[1] || 0);
-            return tb - ta;
-          });
-          if (JSON.stringify(mergedList) !== JSON.stringify(appData.posts)) {
-            appData.posts = mergedList;
-            changed = true;
+      if (Array.isArray(remotePending) && remotePending.length > 0) {
+        const prevPendingCount = (appData.pendingPosts || []).length;
+        if (JSON.stringify(remotePending) !== JSON.stringify(appData.pendingPosts)) {
+          appData.pendingPosts = remotePending;
+          changed = true;
+          if (appData.isOwner && remotePending.length > prevPendingCount) {
+            addNotification(`Owner ခွင့်ပြုရန် Post/Video အသစ် ${remotePending.length} ခု ရောက်နေပါသည်။`);
           }
         }
+      }
 
-        if (Array.isArray(remotePending) && remotePending.length > 0) {
-          const prevPendingCount = (appData.pendingPosts || []).length;
-          if (JSON.stringify(remotePending) !== JSON.stringify(appData.pendingPosts)) {
-            appData.pendingPosts = remotePending;
-            changed = true;
-            if (appData.isOwner && remotePending.length > prevPendingCount) {
-              addNotification(`Owner ခွင့်ပြုရန် Post/Video အသစ် ${remotePending.length} ခု ရောက်နေပါသည်။`);
-            }
+      if (Array.isArray(remoteRequests) && remoteRequests.length > 0) {
+        const prevReqCount = (appData.friendRequests || []).length;
+        if (JSON.stringify(remoteRequests) !== JSON.stringify(appData.friendRequests)) {
+          appData.friendRequests = remoteRequests;
+          changed = true;
+          if (appData.isOwner && remoteRequests.length > prevReqCount) {
+            addNotification(`Member/Friend ခွင့်တောင်းချက် အသစ် ${remoteRequests.length} ခု ရောက်နေပါသည်။`);
           }
         }
+      }
 
-        if (Array.isArray(remoteRequests) && remoteRequests.length > 0) {
-          const prevReqCount = (appData.friendRequests || []).length;
-          if (JSON.stringify(remoteRequests) !== JSON.stringify(appData.friendRequests)) {
-            appData.friendRequests = remoteRequests;
-            changed = true;
-            if (appData.isOwner && remoteRequests.length > prevReqCount) {
-              addNotification(`Member/Friend ခွင့်တောင်းချက် အသစ် ${remoteRequests.length} ခု ရောက်နေပါသည်။`);
-            }
-          }
-        }
-
-        if (Array.isArray(remoteChats) && remoteChats.length > 0) {
-          if (JSON.stringify(remoteChats) !== JSON.stringify(appData.chats)) {
-            appData.chats = remoteChats;
-            changed = true;
-          }
-        }
-
-        if (remotePresence && typeof remotePresence === "object") {
-          appData.presenceMap = { ...appData.presenceMap, ...remotePresence };
+      if (Array.isArray(remoteChats) && remoteChats.length > 0) {
+        if (JSON.stringify(remoteChats) !== JSON.stringify(appData.chats)) {
+          appData.chats = remoteChats;
           changed = true;
         }
+      }
 
-        if (changed) {
-          await idbPut(STORE_META, "main_state", appData);
-          await renderEverything();
-        } else if (showToast) {
-          alert("Latest Data ရရှိပြီးပါပြီ။");
-        }
-      } catch (e) {
-        if (showToast) alert("Cloud Refresh အမှား: " + e.message);
+      if (remotePresence && typeof remotePresence === "object") {
+        appData.presenceMap = { ...appData.presenceMap, ...remotePresence };
+        changed = true;
+      }
+
+      if (changed) {
+        await idbPut(STORE_META, "main_state", appData);
+        await renderEverything();
+      } else if (showToast) {
+        alert("Latest Cloud Data ရရှိပြီးပါပြီ။");
       }
     }
 
     function startCloudPolling() {
       if (cloudPollTimer) clearInterval(cloudPollTimer);
-      if (getCleanFirebaseBaseUrl()) {
+      if (getCleanFirebaseBaseUrl() || hasSupabaseConfigured()) {
         pullSharedFromCloud(false);
         cloudPollTimer = setInterval(() => pullSharedFromCloud(false), POLL_INTERVAL_MS);
       }
@@ -1664,8 +1794,17 @@
           };
         }
 
-        if (!appData.cloud || !appData.cloud.dbUrl) {
-          appData.cloud = { ...(appData.cloud || {}), dbUrl: DEFAULT_CLOUD_DB_URL };
+        if (!appData.cloud) {
+          appData.cloud = { ...initialData.cloud };
+        }
+        if (!appData.cloud.dbUrl) {
+          appData.cloud.dbUrl = DEFAULT_CLOUD_DB_URL;
+        }
+        if (!appData.cloud.supabaseUrl) {
+          appData.cloud.supabaseUrl = SUPABASE_URL;
+        }
+        if (!appData.cloud.supabaseKey) {
+          appData.cloud.supabaseKey = SUPABASE_PUBLISHABLE_KEY;
         }
         if (typeof appData.notificationsOn !== "boolean") {
           appData.notificationsOn = true;
@@ -1700,14 +1839,17 @@
       try {
         await idbPut(STORE_META, "main_state", appData);
         await updateDbStats();
-        if (syncCloud && getCleanFirebaseBaseUrl()) {
-          const approvedPublicPosts = (appData.posts || []).filter(
-            p => (p.approvalStatus || "approved") === "approved" && p.visibility !== "private"
-          );
-          cloudFetch("myschool_shared/posts", "PUT", approvedPublicPosts).catch(() => {});
-          cloudFetch("myschool_shared/pendingPosts", "PUT", appData.pendingPosts || []).catch(() => {});
-          cloudFetch("myschool_shared/friendRequests", "PUT", appData.friendRequests || []).catch(() => {});
-          cloudFetch("myschool_shared/chats", "PUT", appData.chats || []).catch(() => {});
+        if (syncCloud) {
+          const bundle = buildSharedBundle();
+          if (getCleanFirebaseBaseUrl()) {
+            cloudFetch("myschool_shared/posts", "PUT", bundle.posts).catch(() => {});
+            cloudFetch("myschool_shared/pendingPosts", "PUT", bundle.pendingPosts).catch(() => {});
+            cloudFetch("myschool_shared/friendRequests", "PUT", bundle.friendRequests).catch(() => {});
+            cloudFetch("myschool_shared/chats", "PUT", bundle.chats).catch(() => {});
+          }
+          if (hasSupabaseConfigured()) {
+            pushSharedToSupabase(bundle).catch(() => {});
+          }
         }
       } catch (e) {
         alert("Database သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားပါသည်: " + e.message);
@@ -1784,7 +1926,7 @@
       document.getElementById("videoLinkStatusHint").textContent = "";
       document.getElementById("postDescInput").value = "";
       document.getElementById("postVisibilitySelect").value = "public";
-      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Cloudinary / YouTube / Google Drive / MP4)";
+      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Fast Load / Cloudinary / YouTube / Google Drive)";
       const prev = document.getElementById("pickedPreview");
       prev.style.display = "none";
       prev.innerHTML = "";
@@ -1932,24 +2074,18 @@
         let mediaId = "";
         let uploadedUrl = videoLink ? optimizeFastVideoUrl(videoLink) : "";
         let mediaType = videoLink ? "video" : pickedMedia.type;
-        let cloudUploadWarning = "";
 
         if (pickedMedia.file && pickedMedia.type !== "none") {
           mediaId = "media_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-          try {
-            await idbPut(STORE_MEDIA, mediaId, pickedMedia.file);
-            objectUrlCache.set(mediaId, URL.createObjectURL(pickedMedia.file));
-          } catch (_) {}
-
+          await idbPut(STORE_MEDIA, mediaId, pickedMedia.file);
+          objectUrlCache.set(mediaId, URL.createObjectURL(pickedMedia.file));
           try {
             const cloudUrl = await uploadToCloudinary(pickedMedia.file);
             if (cloudUrl) {
               uploadedUrl = cloudUrl;
               mediaType = pickedMedia.type;
             }
-          } catch (cloudErr) {
-            cloudUploadWarning = cloudErr.message;
-          }
+          } catch (_) {}
         }
 
         const authorName = appData.profile.name || (appData.isOwner ? "My School Owner" : "Member");
@@ -1983,10 +2119,7 @@
           addNotification(`${authorName} က "${finalTopic}" Post တင်လိုက်ပါသည်။`);
           await saveData(true);
           await renderEverything();
-          alert(
-            "Post တင်ပြီးပါပြီ!" +
-            (cloudUploadWarning ? `\n(မှတ်ချက် - Cloudinary upload ပြဿနာ: ${cloudUploadWarning})` : "")
-          );
+          alert("Post တင်ပြီးပါပြီ (Public Feed တွင် ပေါ်နေပါပြီ)။");
         } else {
           appData.pendingPosts = appData.pendingPosts || [];
           appData.pendingPosts.unshift(postItem);
@@ -2406,7 +2539,10 @@
         vid.srcObject = camStream;
         alert("Camera ဖွင့်ပြီးပါပြီ။");
       } catch (e) {
-        alert("Camera ဖွင့်မရပါ: " + e.message);
+        alert(
+          "Camera ဖွင့်မရပါ: " + e.message +
+          "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Camera/Mic Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
+        );
       }
     }
 
@@ -2489,7 +2625,10 @@
           btn.textContent = "⏹ ရပ်မယ်";
           statusEl.textContent = `အသံသွင်းနေသည် (${targetName})...`;
         } catch (e) {
-          alert("Microphone အသုံးပြုခွင့် မရပါ: " + e.message);
+          alert(
+            "Microphone အသုံးပြုခွင့် မရပါ: " + e.message +
+            "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Microphone Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
+          );
         }
       } else {
         isRecording = false;
@@ -2840,7 +2979,7 @@
       if (updatedText === null) return;
       const cleanText = updatedText.trim();
       if (!cleanText) {
-        alert("စာသား အလွတ်ထား၍ မရပါ။");
+        alert("စာသား အလွတ်ထား၍ မရပါ။ ဖျက်လိုပါက Delete ခလုတ်ကို နှိပ်ပါ။");
         return;
       }
 
@@ -2879,7 +3018,10 @@
           const p = await Notification.requestPermission();
           results.push("Notifications: " + p);
         } catch (_) {}
+      } else if ("Notification" in window) {
+        results.push("Notifications: " + Notification.permission);
       }
+
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           const s = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
@@ -2900,9 +3042,14 @@
     async function saveCloudConfig() {
       const urlInp = document.getElementById("firebaseDbUrlInput").value.trim().replace(/\/+$/, "");
       const keyInp = document.getElementById("firebaseApiKeyInput").value.trim();
+      const supaUrlInp = document.getElementById("supabaseUrlInput")?.value.trim().replace(/\/+$/, "") || SUPABASE_URL;
+      const supaKeyInp = document.getElementById("supabaseKeyInput")?.value.trim() || SUPABASE_PUBLISHABLE_KEY;
+
       appData.cloud = {
         dbUrl: urlInp || DEFAULT_CLOUD_DB_URL,
-        apiKey: keyInp
+        apiKey: keyInp,
+        supabaseUrl: supaUrlInp,
+        supabaseKey: supaKeyInp
       };
       await saveData(false);
       await pushPresenceToCloud();
@@ -3057,7 +3204,7 @@
         }
       }
 
-      const hasCloud = Boolean(getCleanFirebaseBaseUrl());
+      const hasCloud = Boolean(getCleanFirebaseBaseUrl()) || hasSupabaseConfigured();
       const cloudBadge = document.getElementById("cloudConnBadge");
       if (cloudBadge) {
         cloudBadge.textContent = hasCloud ? "Cloud Connected" : "Local Only";
@@ -3116,6 +3263,12 @@
 
       const apiKeyInp = document.getElementById("firebaseApiKeyInput");
       if (apiKeyInp) apiKeyInp.value = appData.cloud?.apiKey || "";
+
+      const supaUrlInp = document.getElementById("supabaseUrlInput");
+      if (supaUrlInp) supaUrlInp.value = appData.cloud?.supabaseUrl || SUPABASE_URL;
+
+      const supaKeyInp = document.getElementById("supabaseKeyInput");
+      if (supaKeyInp) supaKeyInp.value = appData.cloud?.supabaseKey || SUPABASE_PUBLISHABLE_KEY;
 
       const webInp = document.getElementById("websiteUrlInput");
       if (webInp) webInp.value = appData.websiteUrl || "";
