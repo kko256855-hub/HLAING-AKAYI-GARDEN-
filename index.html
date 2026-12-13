@@ -223,6 +223,7 @@
     .btn-warn { background: var(--warn); color: #fff; border-color: var(--warn); }
     .btn-heart.liked { background: rgba(248, 81, 73, 0.16); color: var(--heart); border-color: var(--heart); }
     .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+    .btn-voice-active { background: var(--heart); color: #fff; border-color: var(--heart); }
 
     input, textarea, select {
       width: 100%;
@@ -308,7 +309,7 @@
       cursor: zoom-in;
     }
     .media-frame iframe {
-      height: 260px;
+      height: 250px;
     }
     .media-frame img, .media-frame video {
       object-fit: contain;
@@ -382,6 +383,15 @@
       padding: 8px 11px;
       border-radius: 10px;
       font-size: 13px;
+    }
+    .chat-media-preview {
+      margin-top: 6px;
+      max-width: 220px;
+      max-height: 180px;
+      border-radius: 8px;
+      display: block;
+      object-fit: contain;
+      background: #000;
     }
 
     .dm-msg-row {
@@ -522,6 +532,8 @@
   </div>
 
   <input id="galleryFileInput" type="file" accept="image/*,video/*" style="display:none;" onchange="onGalleryFilePicked(event)" />
+  <input id="postCameraInput" type="file" accept="image/*,video/*" capture="environment" style="display:none;" onchange="onGalleryFilePicked(event)" />
+  <input id="chatCameraInput" type="file" accept="image/*,video/*" capture="environment" style="display:none;" onchange="onChatCameraPicked(event)" />
   <input id="importDbInput" type="file" accept=".json" style="display:none;" onchange="importDatabaseFile(event)" />
 
   <header class="top-header">
@@ -590,106 +602,99 @@
     </section>
 
     <section id="page-live" class="page">
-      <div id="liveGateBanner"></div>
+      <div class="card">
+        <div class="row">
+          <h3 style="font-size: 16px;">📡 Live Preview & Status</h3>
+          <span id="liveStatusTag" class="badge">Offline</span>
+        </div>
+        <p class="muted" style="margin-top: 4px;">
+          မိမိဖုန်း ကင်မရာ/မိုက်ခရိုဖုန်း စမ်းသပ်ရန် နှင့် Live status ဖွင့်/ပိတ် ပြောင်းရန် (HTTPS / App Permission လိုအပ်ပါသည်)
+        </p>
+        <div class="media-frame">
+          <video id="liveVideoEl" autoplay playsinline muted style="max-height: 250px;"></video>
+        </div>
+        <div class="row-wrap" style="margin-top: 10px;">
+          <button class="btn-ok btn-sm" onclick="startLiveCam()">📷 Camera ဖွင့်မယ်</button>
+          <button class="btn-sm" onclick="switchLiveCameraFacing()">🔄 ရှေ့/နောက် ကင်မရာ</button>
+          <button class="btn-sm" onclick="captureLiveSnapshot()">📸 ဓာတ်ပုံရိုက်မယ်</button>
+          <button class="btn-primary btn-sm" onclick="toggleLiveFlag()">🔴 Live ပြောင်းမယ်</button>
+          <button class="btn-sm" onclick="stopLiveCam()">⏹ ပိတ်မယ်</button>
+        </div>
+        <div id="liveSnapshotPreview" style="margin-top: 10px;"></div>
+      </div>
 
-      <div id="liveUnlockedBody">
-        <div class="card">
-          <div class="row">
-            <h3 style="font-size: 16px;">📡 Live Preview & Status</h3>
-            <span id="liveStatusTag" class="badge">Offline</span>
-          </div>
-          <p class="muted" style="margin-top: 4px;">
-            မိမိဖုန်း ကင်မရာ/မိုက်ခရိုဖုန်း စမ်းသပ်ရန် နှင့် Live status ဖွင့်/ပိတ် ပြောင်းရန် (HTTPS / App Permission လိုအပ်ပါသည်)
-          </p>
-          <div class="media-frame">
-            <video id="liveVideoEl" autoplay playsinline muted style="max-height: 250px;"></video>
-          </div>
-          <div class="row-wrap" style="margin-top: 10px;">
-            <button class="btn-ok btn-sm" onclick="startLiveCam()">▶ Camera ဖွင့်မယ်</button>
-            <button class="btn-primary btn-sm" onclick="toggleLiveFlag()">🔴 Live ပြောင်းမယ်</button>
-            <button class="btn-sm" onclick="stopLiveCam()">⏹ ပိတ်မယ်</button>
+      <div class="card">
+        <h3 style="font-size: 16px;">🎙 Voice Message & Voice-to-Text</h3>
+        <p class="muted" style="margin-top: 4px;">
+          Friend ရွေးချယ်ပြီး အသံသွင်းနိုင်ပါသည် သို့မဟုတ် အသံမှ စာအဖြစ် ပြောင်းလဲနိုင်ပါသည်
+        </p>
+
+        <div style="margin-top: 10px;">
+          <label class="muted">ပို့မည့် Friend / အုပ်စု ရွေးချယ်ပါ</label>
+          <select id="voiceFriendSelect" style="margin-top: 4px;"></select>
+        </div>
+
+        <div class="row-wrap" style="margin-top: 10px;">
+          <button id="recBtn" class="btn-primary btn-sm" onclick="toggleVoiceRecord()">🎤 အသံသွင်းမယ်</button>
+          <button id="liveVoiceDictateBtn" class="btn-ok btn-sm" onclick="toggleVoiceDictation('liveVoiceTranscriptInput', 'liveVoiceDictateBtn')">🎙 Voice စာရိုက်မယ်</button>
+          <span id="recStatus" class="muted">အသင့်ရှိသည်</span>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <label class="muted">အသံမှ စာပြောင်းထားသော စာသား (Voice Transcript)</label>
+          <div class="row" style="margin-top: 4px;">
+            <input id="liveVoiceTranscriptInput" type="text" placeholder="ပြောလိုက်သော စကားများ ဒီမှာပေါ်မည်..." />
+            <button class="btn-primary btn-sm" onclick="sendTranscriptToChat()">💬 Chat ပို့</button>
           </div>
         </div>
 
-        <div class="card">
-          <div class="row">
-            <h3 style="font-size: 16px;">📹 1-to-1 WebRTC Call</h3>
-            <span id="rtcStatusLabel" class="badge">Call မရှိပါ</span>
-          </div>
-          <p class="muted" style="margin-top: 4px;">
-            Firebase Realtime Database (<code>webrtc_calls</code>) ဖြင့် 1-to-1 Audio/Video ချိတ်ဆက်ခေါ်ဆိုရန်
-          </p>
-          <div class="row-wrap" style="margin-top: 10px;">
-            <select id="rtcTargetSelect" style="flex: 1; min-width: 170px;"></select>
-            <button class="btn-ok btn-sm" onclick="startSelectedOneToOneCall(true)">📹 Video Call</button>
-            <button class="btn-primary btn-sm" onclick="startSelectedOneToOneCall(false)">🎙 Voice Call</button>
-            <button class="btn-warn btn-sm" onclick="endWebRtcCall(true)">📴 ဖုန်းချမယ်</button>
-          </div>
-          <div class="media-frame" style="margin-top: 10px;">
-            <video id="rtcRemoteVideo" autoplay playsinline style="max-height: 220px; background: #000;"></video>
-          </div>
-          <div class="media-frame" style="margin-top: 8px;">
-            <video id="rtcLocalVideo" autoplay playsinline muted style="max-height: 120px; background: #111;"></video>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="font-size: 16px;">🎙 Voice Chat / Voice Message (Friend ရွေးပြီး အသံသွင်း/သိမ်းရန်)</h3>
-          <p class="muted" style="margin-top: 4px;">
-            Owner ခွင့်ပြုချက်ရှိသူများ Voice Chat / Voice Message အသံသွင်းနိုင်ပါသည်
-          </p>
-
-          <div style="margin-top: 10px;">
-            <label class="muted">ပို့မည့် Friend / အုပ်စု ရွေးချယ်ပါ</label>
-            <select id="voiceFriendSelect" style="margin-top: 4px;"></select>
-          </div>
-
-          <div class="row-wrap" style="margin-top: 10px;">
-            <button id="recBtn" class="btn-primary btn-sm" onclick="toggleVoiceRecord()">🎤 အသံသွင်းမယ်</button>
-            <span id="recStatus" class="muted">အသင့်ရှိသည်</span>
-          </div>
-          <div id="voiceList" style="margin-top: 12px;"></div>
-        </div>
+        <div id="voiceList" style="margin-top: 12px;"></div>
       </div>
     </section>
 
     <section id="page-chat" class="page">
-      <div id="chatGateBanner"></div>
+      <div class="card">
+        <div class="row">
+          <h3 style="font-size: 16px;">👥 Friend, Phone & Invite စနစ်</h3>
+          <button id="myActiveStatusBadge" class="btn-ok btn-sm" onclick="toggleActiveStatus()">Active: ON</button>
+        </div>
+        <p class="muted" style="margin-top: 4px;">သင့် User ID / Invite Code ကို မျှဝေ၍ မိတ်ဖွဲ့နိုင်ပါသည်</p>
+        <div class="code-box" style="margin-top: 8px;" id="myInviteCodeBox">MS-USER-0000</div>
 
-      <div id="chatUnlockedBody">
-        <div class="card">
-          <div class="row">
-            <h3 style="font-size: 16px;">👥 Friend, Phone & Invite စနစ်</h3>
-            <button id="myActiveStatusBadge" class="btn-ok btn-sm" onclick="toggleActiveStatus()">Active: ON</button>
-          </div>
-          <p class="muted" style="margin-top: 4px;">သင့် User ID / Invite Code ကို မျှဝေ၍ မိတ်ဖွဲ့နိုင်ပါသည်</p>
-          <div class="code-box" style="margin-top: 8px;" id="myInviteCodeBox">MS-USER-0000</div>
-
-          <div class="row-wrap" style="margin-top: 10px;">
-            <input id="friendTargetInput" type="text" placeholder="Friend User ID သို့မဟုတ် အမည်" style="flex:1; min-width:140px;" />
-            <input id="friendPhoneInput" type="tel" placeholder="ဖုန်းနံပါတ် (Optional)" style="flex:1; min-width:130px;" />
-            <button class="btn-primary btn-sm" onclick="sendFriendRequest()">+ Invite</button>
-          </div>
-
-          <div style="margin-top: 12px;">
-            <strong style="font-size: 13px;">Incoming Friend Requests</strong>
-            <div id="friendRequestsBox" style="margin-top: 6px;"></div>
-          </div>
-
-          <div style="margin-top: 12px;">
-            <strong style="font-size: 13px;">Friends စာရင်း (<span id="friendsCountLabel">0</span>)</strong>
-            <div id="friendsListBox" style="margin-top: 6px;"></div>
-          </div>
+        <div class="row-wrap" style="margin-top: 10px;">
+          <input id="friendTargetInput" type="text" placeholder="Friend User ID သို့မဟုတ် အမည်" style="flex:1; min-width:140px;" />
+          <input id="friendPhoneInput" type="tel" placeholder="ဖုန်းနံပါတ် (Optional)" style="flex:1; min-width:130px;" />
+          <button class="btn-primary btn-sm" onclick="sendFriendRequest()">+ Invite</button>
         </div>
 
-        <div class="card">
+        <div style="margin-top: 12px;">
+          <strong style="font-size: 13px;">Incoming Friend Requests</strong>
+          <div id="friendRequestsBox" style="margin-top: 6px;"></div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <strong style="font-size: 13px;">Friends စာရင်း (<span id="friendsCountLabel">0</span>)</strong>
+          <div id="friendsListBox" style="margin-top: 6px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
           <h3 style="font-size: 16px;">💬 My School Chat</h3>
-          <p class="muted">ဆရာ/ဆရာမ၊ ကျောင်းသား/သူများ စာပို့ရန်</p>
-          <div id="chatList" class="chat-list"></div>
-          <div class="row">
-            <input id="chatTextInput" type="text" placeholder="စာရိုက်ပါ..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
-            <button class="btn-primary" onclick="sendChatMessage()">ပို့မယ်</button>
+          <div class="row-wrap">
+            <button class="btn-sm" onclick="openChatCameraPicker()" title="Camera ဖြင့် ဓာတ်ပုံ/ဗီဒီယို ရိုက်ပို့ရန်">📷 Camera</button>
+            <button id="chatVoiceBtn" class="btn-sm" onclick="toggleVoiceDictation('chatTextInput', 'chatVoiceBtn')" title="အသံဖြင့် စာရိုက်ရန်">🎙 Voice</button>
           </div>
+        </div>
+        <p class="muted">ဆရာ/ဆရာမ၊ ကျောင်းသား/သူများ စာ၊ ဓာတ်ပုံ/ဗီဒီယို နှင့် Voice ပို့ရန်</p>
+        <div id="chatAttachmentBar" class="row-wrap" style="display:none; margin-top:8px; background:var(--surface-2); padding:8px 10px; border-radius:10px;">
+          <span id="chatAttachmentLabel" class="muted" style="flex:1;">ဖိုင်ရွေးထားသည်</span>
+          <button class="btn-warn btn-sm" onclick="clearChatAttachment()">✕ ဖြုတ်မယ်</button>
+        </div>
+        <div id="chatList" class="chat-list"></div>
+        <div class="row">
+          <input id="chatTextInput" type="text" placeholder="စာရိုက်ပါ သို့မဟုတ် 🎙 Voice နှိပ်ပါ..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+          <button class="btn-primary" onclick="sendChatMessage()">ပို့မယ်</button>
         </div>
       </div>
     </section>
@@ -701,7 +706,7 @@
           <span id="cloudConnBadge" class="badge owner">Cloud Connected</span>
         </div>
         <p class="muted" style="margin-top: 4px;">
-          Supabase (<code>public.myschool_state</code>)၊ Firebase Realtime Database (<code>myschool_shared</code> + <code>webrtc_calls</code>) နှင့် Cloudinary (<code>fvdcmbs7</code> / <code>myschool-videos</code>) ပေါင်းစပ်ချိတ်ဆက်ထားပါသည်။
+          Supabase (<code>public.myschool_state</code>)၊ Firebase Realtime Database (<code>myschool_shared</code>) နှင့် Cloudinary (<code>fvdcmbs7</code> / <code>myschool-videos</code>) ပေါင်းစပ်ချိတ်ဆက်ထားပါသည်။
         </p>
         <div style="margin-top: 10px;">
           <label class="muted">Firebase Database URL</label>
@@ -862,18 +867,24 @@
         <div id="videoLinkStatusHint" class="muted" style="margin-top: 4px;"></div>
       </div>
 
-      <div style="margin-top: 12px;">
-        <button class="btn-primary" style="width: 100%;" onclick="openGalleryPicker()">
-          🖼 Gallery ထဲမှ ပုံ / ဗီဒီယို ရွေးမယ် (Fast Load / Cloudinary)
+      <div class="row-wrap" style="margin-top: 12px;">
+        <button class="btn-primary" style="flex: 1; min-width: 170px;" onclick="openGalleryPicker()">
+          🖼 Gallery ရွေးမယ်
         </button>
-        <p id="pickedFileLabel" class="muted" style="margin-top: 6px;">ဖိုင် မရွေးရသေးပါ</p>
+        <button class="btn-ok" style="flex: 1; min-width: 140px;" onclick="openPostCameraPicker()">
+          📷 Camera ရိုက်မယ်
+        </button>
       </div>
+      <p id="pickedFileLabel" class="muted" style="margin-top: 6px;">ဖိုင် မရွေးရသေးပါ</p>
 
       <div id="pickedPreview" class="media-frame" style="display: none;"></div>
 
       <div style="margin-top: 12px;">
-        <label class="muted">အသေးစိတ် စာသား (Description)</label>
-        <textarea id="postDescInput" rows="3" placeholder="သင်ခန်းစာ အကြောင်းအရာ အသေးစိတ် ရေးပါ..." style="margin-top: 4px;"></textarea>
+        <div class="row">
+          <label class="muted">အသေးစိတ် စာသား (Description)</label>
+          <button id="postVoiceBtn" class="btn-sm" onclick="toggleVoiceDictation('postDescInput', 'postVoiceBtn')">🎙 Voice စာရိုက်မယ်</button>
+        </div>
+        <textarea id="postDescInput" rows="3" placeholder="သင်ခန်းစာ အကြောင်းအရာ အသေးစိတ် ရေးပါ သို့မဟုတ် 🎙 Voice နှိပ်ပါ..." style="margin-top: 4px;"></textarea>
       </div>
 
       <div class="row" style="margin-top: 14px;">
@@ -973,13 +984,6 @@
     const CLOUDINARY_UPLOAD_PRESET = "myschool-videos";
     const DEFAULT_OWNER_SECRET = "MS-OWNER-2026";
 
-    const RTC_CONFIG = {
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-      ]
-    };
-
     const IDB_NAME = "MySchool_Persistent_DB";
     const IDB_VERSION = 2;
     const STORE_META = "app_meta";
@@ -992,13 +996,6 @@
     const objectUrlCache = new Map();
     let cloudPollTimer = null;
     let activeDmTarget = null;
-
-    let rtcPeer = null;
-    let rtcLocalStream = null;
-    let activeCallRoomId = null;
-    let rtcPollTimer = null;
-    let incomingWatchTimer = null;
-    let processedRemoteCandidates = new Set();
 
     function esc(str) {
       return String(str || "")
@@ -1209,10 +1206,6 @@
       notificationsOn: true,
       ownerSecretHash: "",
       isOwner: false,
-      liveChatAccess: {
-        approvedUsers: [],
-        pendingRequests: []
-      },
       friends: [],
       friendRequests: [],
       presenceMap: {},
@@ -1276,389 +1269,111 @@
     let activeCategory = "All";
     let feedViewMode = "grouped";
     let pickedMedia = { type: "none", file: null, previewUrl: "", name: "", durationSec: 0, dataUrl: "" };
+    let chatAttachment = { type: "none", file: null, previewUrl: "", name: "", dataUrl: "" };
 
     let camStream = null;
+    let liveFacingMode = "user";
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
 
-    function canUseLiveAndChat() {
-      if (appData.isOwner) return true;
-      const approved = appData.liveChatAccess?.approvedUsers || [];
-      return approved.includes(appData.userId);
+    let activeSpeechRec = null;
+    let activeSpeechBtnId = null;
+
+    function getSpeechRecognitionCtor() {
+      return window.SpeechRecognition || window.webkitSpeechRecognition || null;
     }
 
-    function hasPendingLiveChatRequest() {
-      const reqs = appData.liveChatAccess?.pendingRequests || [];
-      return reqs.some(r => r.userId === appData.userId);
+    function stopVoiceDictation() {
+      if (activeSpeechRec) {
+        try { activeSpeechRec.stop(); } catch (_) {}
+        activeSpeechRec = null;
+      }
+      if (activeSpeechBtnId) {
+        const prevBtn = document.getElementById(activeSpeechBtnId);
+        if (prevBtn) prevBtn.classList.remove("btn-voice-active");
+        activeSpeechBtnId = null;
+      }
     }
 
-    async function requestLiveChatPermission() {
-      if (canUseLiveAndChat()) {
-        renderLiveChatGate();
+    function toggleVoiceDictation(targetInputId, btnId) {
+      const SpeechCtor = getSpeechRecognitionCtor();
+      if (!SpeechCtor) {
+        alert("ဒီ Browser/WebView မှာ Voice-to-Text မရပါ။ Keyboard ပေါ်ရှိ Microphone (🎤) ခလုတ်ကိုလည်း အသုံးပြုနိုင်ပါသည်။");
         return;
       }
-      appData.liveChatAccess = appData.liveChatAccess || { approvedUsers: [], pendingRequests: [] };
-      appData.liveChatAccess.pendingRequests = appData.liveChatAccess.pendingRequests || [];
-      if (!hasPendingLiveChatRequest()) {
-        appData.liveChatAccess.pendingRequests.push({
-          userId: appData.userId,
-          name: appData.profile?.name || appData.userId,
-          phone: appData.profile?.phone || "",
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
-        addNotification(`${appData.profile?.name || appData.userId} က Live, Chat & Voice Chat သုံးရန် ခွင့်တောင်းနေပါသည်။`);
-        await saveData(true);
-      }
-      renderLiveChatGate();
-      renderNotifBadge();
-      alert("Owner ဆီ Live, Chat & Voice Chat ခွင့်တောင်းချက် ပို့ပြီးပါပြီ။");
-    }
 
-    async function approveLiveChatUser(targetUserId) {
-      if (!appData.isOwner || !targetUserId) return;
-      appData.liveChatAccess = appData.liveChatAccess || { approvedUsers: [], pendingRequests: [] };
-      appData.liveChatAccess.approvedUsers = appData.liveChatAccess.approvedUsers || [];
-      if (!appData.liveChatAccess.approvedUsers.includes(targetUserId)) {
-        appData.liveChatAccess.approvedUsers.push(targetUserId);
-      }
-      appData.liveChatAccess.pendingRequests = (appData.liveChatAccess.pendingRequests || [])
-        .filter(r => r.userId !== targetUserId);
-      addNotification(`Live, Chat & Voice Chat ခွင့်ပြုပြီးပါပြီ: ${targetUserId}`);
-      await saveData(true);
-      renderLiveChatGate();
-      renderNotifBadge();
-    }
-
-    async function revokeLiveChatUser(targetUserId) {
-      if (!appData.isOwner || !targetUserId) return;
-      appData.liveChatAccess.approvedUsers = (appData.liveChatAccess.approvedUsers || [])
-        .filter(id => id !== targetUserId);
-      await saveData(true);
-      renderLiveChatGate();
-    }
-
-    function renderLiveChatGate() {
-      const allowed = canUseLiveAndChat();
-      const liveBody = document.getElementById("liveUnlockedBody");
-      const chatBody = document.getElementById("chatUnlockedBody");
-      const liveGate = document.getElementById("liveGateBanner");
-      const chatGate = document.getElementById("chatGateBanner");
-
-      if (liveBody) liveBody.style.display = allowed ? "block" : "none";
-      if (chatBody) chatBody.style.display = allowed ? "block" : "none";
-
-      let ownerAdminHtml = "";
-      if (appData.isOwner) {
-        const reqs = appData.liveChatAccess?.pendingRequests || [];
-        const approved = appData.liveChatAccess?.approvedUsers || [];
-        const callableList = [...(appData.friends || []), ...reqs].filter(
-          (item, idx, arr) => item.phone && arr.findIndex(x => x.phone === item.phone) === idx
-        );
-
-        const pendingHtml = reqs.length
-          ? reqs.map(r => `
-              <div class="chat-bubble row" style="margin-top:6px;">
-                <div>
-                  <strong>${esc(r.name || r.userId)}</strong>
-                  <div class="muted">ID: ${esc(r.userId)}${r.phone ? ` • 📞 ${esc(r.phone)}` : ""} • ${esc(r.time || "")}</div>
-                </div>
-                <div class="row-wrap">
-                  ${r.phone ? `<a class="btn-link btn-ok btn-sm" href="tel:${esc(String(r.phone).replace(/[^0-9+]/g, ""))}">📞 ခေါ်မယ်</a>` : ""}
-                  <button class="btn-ok btn-sm" onclick="approveLiveChatUser('${esc(r.userId)}')">✓ ခွင့်ပြုမယ်</button>
-                </div>
-              </div>
-            `).join("")
-          : `<div class="muted" style="margin-top:6px;">ခွင့်တောင်းထားသူ မရှိပါ။</div>`;
-
-        const approvedHtml = approved.length
-          ? `<div class="row-wrap" style="margin-top:8px;">
-               ${approved.map(uid => `
-                 <span class="badge owner">
-                   ${esc(uid)}
-                   <button class="btn-sm" style="padding:1px 5px; margin-left:4px; font-size:10px;" onclick="revokeLiveChatUser('${esc(uid)}')">✕</button>
-                 </span>
-               `).join("")}
-             </div>`
-          : `<span class="muted"> မရှိသေးပါ</span>`;
-
-        const callAllHtml = callableList.length
-          ? `<div class="row-wrap" style="margin-top:8px;">
-               ${callableList.map(c => {
-                 const cleanTel = String(c.phone).replace(/[^0-9+]/g, "");
-                 const uid = c.userId || c.id;
-                 const label = c.name || uid;
-                 return `
-                   <button class="btn-primary btn-sm" onclick="startOneToOneCall('${esc(uid)}', '${esc(label)}', true)">📹 ${esc(label)}</button>
-                   <a class="btn-link btn-ok btn-sm" href="tel:${esc(cleanTel)}">📞 ${esc(c.phone)}</a>
-                 `;
-               }).join("")}
-             </div>`
-          : `<div class="muted" style="margin-top:6px;">ဖုန်းနံပါတ် ထည့်ထားသူ မရှိသေးပါ။</div>`;
-
-        ownerAdminHtml = `
-          <div class="card" style="border-color: rgba(63,185,80,0.45);">
-            <strong style="font-size:14px;">👑 Owner Control — Live, Chat & Voice Chat ခွင့်ပြုချက် / အားလုံးခေါ်ရန်</strong>
-            <div style="margin-top:8px;"><strong style="font-size:12px;">ခွင့်တောင်းထားသူများ:</strong>${pendingHtml}</div>
-            <div style="margin-top:10px;"><strong style="font-size:12px;">ခွင့်ပြုထားသူများ:</strong>${approvedHtml}</div>
-            <div style="margin-top:10px;"><strong style="font-size:12px;">အားလုံးကို ခေါ်ဆိုရန် (1-to-1 Call / Phone):</strong>${callAllHtml}</div>
-          </div>
-        `;
-      }
-
-      const memberLockHtml = allowed
-        ? ""
-        : `<div class="pending-card">
-             <strong style="font-size:15px;">🔒 Live, Chat & Voice Chat သုံးရန် Owner ခွင့်ပြုချက် လိုအပ်ပါသည်</strong>
-             <p class="muted" style="margin-top:6px;">
-               Owner ခွင့်ပြုပြီးမှသာ Live, Chat နှင့် Voice Chat ကို အသုံးပြုနိုင်ပါမည်။
-             </p>
-             <button class="btn-primary btn-sm" style="margin-top:10px;" ${hasPendingLiveChatRequest() ? "disabled" : ""} onclick="requestLiveChatPermission()">
-               ${hasPendingLiveChatRequest() ? "⏳ ခွင့်တောင်းထားပြီးပါပြီ (စောင့်ဆိုင်းနေသည်)" : "🙋 Owner ခွင့်ပြုချက် တောင်းမယ်"}
-             </button>
-           </div>`;
-
-      if (liveGate) liveGate.innerHTML = ownerAdminHtml + memberLockHtml;
-      if (chatGate) chatGate.innerHTML = ownerAdminHtml + memberLockHtml;
-    }
-
-    function getRtcFirebaseUrl(path) {
-      const base = (appData.cloud?.dbUrl || DEFAULT_CLOUD_DB_URL || "").trim().replace(/\/+$/, "");
-      const auth = appData.cloud?.apiKey ? `?auth=${encodeURIComponent(appData.cloud.apiKey)}` : "";
-      return `${base}/${path}.json${auth}`;
-    }
-
-    async function rtcFbReq(path, method = "GET", body = null) {
-      const url = getRtcFirebaseUrl(path);
-      const opts = { method, headers: { "Content-Type": "application/json" } };
-      if (body !== null) opts.body = JSON.stringify(body);
-      const res = await fetch(url, opts);
-      if (!res.ok) throw new Error(`RTC HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    function makeCallRoomId(userA, userB) {
-      const pair = [String(userA || ""), String(userB || "")].sort();
-      return `room_${pair[0]}_${pair[1]}`.replace(/[^A-Za-z0-9_-]/g, "_");
-    }
-
-    function setRtcStatusText(msg) {
-      const el = document.getElementById("rtcStatusLabel");
-      if (el) el.textContent = msg;
-    }
-
-    function renderRtcTargetOptions() {
-      const sel = document.getElementById("rtcTargetSelect");
-      if (!sel) return;
-      const prev = sel.value;
-      const candidates = new Map();
-
-      if (!appData.isOwner) {
-        candidates.set("MS-OWNER-MAIN", "👑 My School Owner");
-      }
-      for (const f of appData.friends || []) {
-        if (f.id) candidates.set(f.id, f.name || f.id);
-      }
-      for (const r of appData.liveChatAccess?.pendingRequests || []) {
-        if (r.userId) candidates.set(r.userId, r.name || r.userId);
-      }
-
-      const entries = Array.from(candidates.entries());
-      sel.innerHTML = entries.length
-        ? entries.map(([uid, label]) => `<option value="${esc(uid)}" data-name="${esc(label)}">${esc(label)} (${esc(uid)})</option>`).join("")
-        : `<option value="">ခေါ်ဆိုမည့်သူ မရှိသေးပါ</option>`;
-
-      if (prev && [...sel.options].some(o => o.value === prev)) {
-        sel.value = prev;
-      }
-    }
-
-    async function startSelectedOneToOneCall(withVideo = true) {
-      const sel = document.getElementById("rtcTargetSelect");
-      const targetId = sel ? sel.value : "";
-      const targetName = sel && sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.name || targetId) : targetId;
-      await startOneToOneCall(targetId, targetName, withVideo);
-    }
-
-    async function initRtcLocalMedia(withVideo = true) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error("Camera/Microphone API မရပါ (HTTPS ဖြင့် ဖွင့်ပါ)");
-      }
-      if (rtcLocalStream) {
-        rtcLocalStream.getTracks().forEach(t => t.stop());
-      }
-      rtcLocalStream = await navigator.mediaDevices.getUserMedia({ video: withVideo, audio: true });
-      const localEl = document.getElementById("rtcLocalVideo");
-      if (localEl) localEl.srcObject = rtcLocalStream;
-      return rtcLocalStream;
-    }
-
-    function createRtcPeerConnection(roomId, isCaller) {
-      if (rtcPeer) {
-        try { rtcPeer.close(); } catch (_) {}
-        rtcPeer = null;
-      }
-      const pc = new RTCPeerConnection(RTC_CONFIG);
-
-      if (rtcLocalStream) {
-        rtcLocalStream.getTracks().forEach(track => pc.addTrack(track, rtcLocalStream));
-      }
-
-      pc.ontrack = (event) => {
-        const remoteEl = document.getElementById("rtcRemoteVideo");
-        if (remoteEl && event.streams && event.streams[0]) {
-          remoteEl.srcObject = event.streams[0];
-        }
-      };
-
-      pc.onicecandidate = async (event) => {
-        if (!event.candidate || !roomId) return;
-        const path = isCaller
-          ? `webrtc_calls/${roomId}/callerCandidates`
-          : `webrtc_calls/${roomId}/calleeCandidates`;
-        try {
-          await rtcFbReq(path, "POST", event.candidate.toJSON());
-        } catch (_) {}
-      };
-
-      pc.onconnectionstatechange = () => {
-        setRtcStatusText(`1-to-1: ${pc.connectionState}`);
-        if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
-          endWebRtcCall(false);
-        }
-      };
-
-      rtcPeer = pc;
-      return pc;
-    }
-
-    async function startOneToOneCall(targetUserId, targetName = "", withVideo = true) {
-      if (!targetUserId) {
-        alert("ခေါ်ဆိုမည့်သူကို ရွေးချယ်ပါ။");
+      if (activeSpeechBtnId === btnId && activeSpeechRec) {
+        stopVoiceDictation();
         return;
       }
+
+      stopVoiceDictation();
+
+      const inputEl = document.getElementById(targetInputId);
+      const btnEl = document.getElementById(btnId);
+      if (!inputEl) return;
+
       try {
-        activeCallRoomId = makeCallRoomId(appData.userId, targetUserId);
-        processedRemoteCandidates.clear();
+        const rec = new SpeechCtor();
+        rec.lang = "my-MM";
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
 
-        await rtcFbReq(`webrtc_calls/${activeCallRoomId}`, "DELETE").catch(() => {});
-        await initRtcLocalMedia(withVideo);
-        const pc = createRtcPeerConnection(activeCallRoomId, true);
+        const existingPrefix = inputEl.value.trim();
 
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
+        rec.onstart = () => {
+          activeSpeechRec = rec;
+          activeSpeechBtnId = btnId;
+          if (btnEl) btnEl.classList.add("btn-voice-active");
+        };
 
-        await rtcFbReq(`webrtc_calls/${activeCallRoomId}`, "PUT", {
-          callerId: appData.userId,
-          callerName: appData.profile?.name || appData.userId,
-          calleeId: targetUserId,
-          calleeName: targetName || targetUserId,
-          withVideo,
-          offer: offer.toJSON(),
-          updatedAt: Date.now()
-        });
+        rec.onresult = (event) => {
+          let transcript = "";
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          const clean = transcript.trim();
+          if (clean) {
+            inputEl.value = existingPrefix ? `${existingPrefix} ${clean}` : clean;
+          }
+        };
 
-        setRtcStatusText(`${targetName || targetUserId} ကို ခေါ်ဆိုနေသည်...`);
-        startRtcSignalingWatcher(activeCallRoomId, true);
+        rec.onerror = (ev) => {
+          stopVoiceDictation();
+          if (ev && ev.error && ev.error !== "aborted") {
+            alert("Voice ဖမ်းယူရာတွင် အဆင်မပြေပါ: " + ev.error);
+          }
+        };
+
+        rec.onend = () => {
+          if (activeSpeechBtnId === btnId) {
+            stopVoiceDictation();
+          }
+        };
+
+        rec.start();
       } catch (err) {
-        alert("1-to-1 Call စတင်မရပါ: " + err.message);
-        endWebRtcCall(false);
+        stopVoiceDictation();
+        alert("Voice စတင်မရပါ: " + err.message);
       }
     }
 
-    async function acceptIncomingRtcCall(roomId, offerData, withVideo = true) {
-      try {
-        activeCallRoomId = roomId;
-        processedRemoteCandidates.clear();
-
-        await initRtcLocalMedia(withVideo);
-        const pc = createRtcPeerConnection(roomId, false);
-
-        await pc.setRemoteDescription(new RTCSessionDescription(offerData));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-
-        await rtcFbReq(`webrtc_calls/${roomId}/answer`, "PUT", answer.toJSON());
-        setRtcStatusText("1-to-1 Call ချိတ်ဆက်ပြီးပါပြီ");
-        startRtcSignalingWatcher(roomId, false);
-      } catch (err) {
-        alert("Call လက်ခံရာတွင် အမှားဖြစ်ပါသည်: " + err.message);
-        endWebRtcCall(false);
+    function sendTranscriptToChat() {
+      const inp = document.getElementById("liveVoiceTranscriptInput");
+      const chatInp = document.getElementById("chatTextInput");
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) {
+        alert("အသံမှ စာပြောင်းထားသော စာသား မရှိသေးပါ။");
+        return;
       }
-    }
-
-    function startRtcSignalingWatcher(roomId, isCaller) {
-      if (rtcPollTimer) clearInterval(rtcPollTimer);
-      rtcPollTimer = setInterval(async () => {
-        if (!rtcPeer || !roomId) return;
-        try {
-          const roomData = await rtcFbReq(`webrtc_calls/${roomId}`, "GET");
-          if (!roomData) {
-            endWebRtcCall(false);
-            return;
-          }
-          if (isCaller && roomData.answer && !rtcPeer.currentRemoteDescription) {
-            await rtcPeer.setRemoteDescription(new RTCSessionDescription(roomData.answer));
-            setRtcStatusText("1-to-1 Call ချိတ်ဆက်ပြီးပါပြီ");
-          }
-          const candMap = isCaller ? roomData.calleeCandidates : roomData.callerCandidates;
-          if (candMap && typeof candMap === "object") {
-            for (const [k, candObj] of Object.entries(candMap)) {
-              if (!processedRemoteCandidates.has(k) && candObj) {
-                processedRemoteCandidates.add(k);
-                await rtcPeer.addIceCandidate(new RTCIceCandidate(candObj)).catch(() => {});
-              }
-            }
-          }
-        } catch (_) {}
-      }, 1500);
-    }
-
-    async function checkIncomingRtcCalls() {
-      if (rtcPeer || !appData.userId || !getCleanFirebaseBaseUrl()) return;
-      try {
-        const allCalls = await rtcFbReq("webrtc_calls", "GET");
-        if (!allCalls || typeof allCalls !== "object") return;
-        for (const [roomId, callObj] of Object.entries(allCalls)) {
-          if (!callObj || callObj.calleeId !== appData.userId || !callObj.offer || callObj.answer) continue;
-          if (Date.now() - (callObj.updatedAt || 0) > 120000) continue;
-          const callerLabel = callObj.callerName || callObj.callerId || "User";
-          const ok = confirm(`📞 ${callerLabel} ထံမှ 1-to-1 ${callObj.withVideo === false ? "Voice" : "Video"} Call ဝင်လာပါသည်။ လက်ခံမလား?`);
-          if (ok) {
-            openPage("live");
-            await acceptIncomingRtcCall(roomId, callObj.offer, callObj.withVideo !== false);
-          } else {
-            await rtcFbReq(`webrtc_calls/${roomId}`, "DELETE").catch(() => {});
-          }
-          break;
-        }
-      } catch (_) {}
-    }
-
-    async function endWebRtcCall(removeRoom = true) {
-      if (rtcPollTimer) {
-        clearInterval(rtcPollTimer);
-        rtcPollTimer = null;
+      if (chatInp) {
+        chatInp.value = chatInp.value.trim() ? `${chatInp.value.trim()} ${txt}` : txt;
       }
-      if (rtcPeer) {
-        try { rtcPeer.close(); } catch (_) {}
-        rtcPeer = null;
-      }
-      if (rtcLocalStream) {
-        rtcLocalStream.getTracks().forEach(t => t.stop());
-        rtcLocalStream = null;
-      }
-      const localEl = document.getElementById("rtcLocalVideo");
-      const remoteEl = document.getElementById("rtcRemoteVideo");
-      if (localEl) localEl.srcObject = null;
-      if (remoteEl) remoteEl.srcObject = null;
-
-      if (removeRoom && activeCallRoomId && getCleanFirebaseBaseUrl()) {
-        await rtcFbReq(`webrtc_calls/${activeCallRoomId}`, "DELETE").catch(() => {});
-      }
-      activeCallRoomId = null;
-      processedRemoteCandidates.clear();
-      setRtcStatusText("Call မရှိပါ");
+      openPage("chat");
+      sendChatMessage();
+      inp.value = "";
     }
 
     function getSupabaseConfig() {
@@ -1705,8 +1420,7 @@
         pendingPosts: appData.pendingPosts || [],
         friendRequests: appData.friendRequests || [],
         chats: appData.chats || [],
-        presenceMap: appData.presenceMap || {},
-        liveChatAccess: appData.liveChatAccess || { approvedUsers: [], pendingRequests: [] }
+        presenceMap: appData.presenceMap || {}
       };
     }
 
@@ -1749,8 +1463,7 @@
             pendingPosts: Array.isArray(payload.pendingPosts) ? payload.pendingPosts : null,
             friendRequests: Array.isArray(payload.friendRequests) ? payload.friendRequests : null,
             chats: Array.isArray(payload.chats) ? payload.chats : null,
-            presenceMap: payload.presenceMap && typeof payload.presenceMap === "object" ? payload.presenceMap : null,
-            liveChatAccess: payload.liveChatAccess && typeof payload.liveChatAccess === "object" ? payload.liveChatAccess : null
+            presenceMap: payload.presenceMap && typeof payload.presenceMap === "object" ? payload.presenceMap : null
           };
         }
         return null;
@@ -1802,7 +1515,7 @@
     function renderNotifBadge() {
       const el = document.getElementById("notifCountBadge");
       const pendingExtra = appData.isOwner ? (appData.pendingPosts || []).length : 0;
-      const reqExtra = appData.isOwner ? (appData.friendRequests || []).length + (appData.liveChatAccess?.pendingRequests || []).length : 0;
+      const reqExtra = appData.isOwner ? (appData.friendRequests || []).length : 0;
       const total = (appData.notifications || []).length + pendingExtra + reqExtra;
       if (el) el.textContent = String(total);
     }
@@ -1829,10 +1542,7 @@
         <div class="chat-bubble" style="margin-bottom: 8px; border-color: rgba(63, 185, 80, 0.45);">
           <div class="row">
             <strong>👑 My School Owner</strong>
-            <div class="row-wrap">
-              <button class="btn-primary btn-sm" onclick="closeMembersModal(); openPage('live'); startOneToOneCall('MS-OWNER-MAIN', 'My School Owner', true);">📹 Call</button>
-              <span class="badge owner">Owner</span>
-            </div>
+            <span class="badge owner">Owner</span>
           </div>
           <div class="muted" style="margin-top: 3px;">ID: MS-OWNER-MAIN</div>
         </div>
@@ -1860,7 +1570,6 @@
                 <div class="muted">ID: ${esc(f.id)}${f.phone ? ` • ${esc(f.phone)}` : ""}</div>
               </div>
               <div class="row-wrap">
-                ${appData.isOwner ? `<button class="btn-primary btn-sm" onclick="closeMembersModal(); openPage('live'); startOneToOneCall('${esc(f.id)}', '${esc(f.name || f.id)}', true);">📹</button>` : ""}
                 ${cleanPhone ? `<a class="btn-link btn-ok btn-sm" href="tel:${esc(cleanPhone)}">📞 Call</a>` : ""}
                 <span class="badge">Member</span>
               </div>
@@ -2055,7 +1764,6 @@
           await cloudFetch("myschool_shared/pendingPosts", "PUT", bundle.pendingPosts);
           await cloudFetch("myschool_shared/friendRequests", "PUT", bundle.friendRequests);
           await cloudFetch("myschool_shared/chats", "PUT", bundle.chats);
-          await cloudFetch("myschool_shared/liveChatAccess", "PUT", bundle.liveChatAccess);
           await pushPresenceToCloud();
           results.push("Firebase ✓");
         } catch (e) {
@@ -2127,24 +1835,21 @@
       let remoteRequests = null;
       let remoteChats = null;
       let remotePresence = null;
-      let remoteAccess = null;
 
       if (hasFirebase) {
         try {
-          const [rawPosts, rawPending, rawRequests, rawChats, fbPresence, fbAccess] = await Promise.all([
+          const [rawPosts, rawPending, rawRequests, rawChats, fbPresence] = await Promise.all([
             cloudFetch("myschool_shared/posts").catch(() => null),
             cloudFetch("myschool_shared/pendingPosts").catch(() => null),
             cloudFetch("myschool_shared/friendRequests").catch(() => null),
             cloudFetch("myschool_shared/chats").catch(() => null),
-            cloudFetch("myschool_shared/presence").catch(() => null),
-            cloudFetch("myschool_shared/liveChatAccess").catch(() => null)
+            cloudFetch("myschool_shared/presence").catch(() => null)
           ]);
           remotePosts = normalizeListFromCloud(rawPosts);
           remotePending = normalizeListFromCloud(rawPending);
           remoteRequests = normalizeListFromCloud(rawRequests);
           remoteChats = normalizeListFromCloud(rawChats);
           remotePresence = fbPresence;
-          remoteAccess = fbAccess;
         } catch (_) {}
       }
 
@@ -2156,7 +1861,6 @@
           remoteRequests = remoteRequests || supaData.friendRequests;
           remoteChats = remoteChats || supaData.chats;
           remotePresence = remotePresence || supaData.presenceMap;
-          remoteAccess = remoteAccess || supaData.liveChatAccess;
         }
       }
 
@@ -2200,21 +1904,6 @@
         changed = true;
       }
 
-      if (remoteAccess && typeof remoteAccess === "object") {
-        const mergedApproved = Array.from(new Set([
-          ...(appData.liveChatAccess?.approvedUsers || []),
-          ...(Array.isArray(remoteAccess.approvedUsers) ? remoteAccess.approvedUsers : [])
-        ]));
-        const mergedPending = Array.isArray(remoteAccess.pendingRequests)
-          ? remoteAccess.pendingRequests
-          : (appData.liveChatAccess?.pendingRequests || []);
-        const nextAccess = { approvedUsers: mergedApproved, pendingRequests: mergedPending };
-        if (JSON.stringify(nextAccess) !== JSON.stringify(appData.liveChatAccess)) {
-          appData.liveChatAccess = nextAccess;
-          changed = true;
-        }
-      }
-
       if (changed) {
         await idbPut(STORE_META, "main_state", appData);
         await renderEverything();
@@ -2225,16 +1914,9 @@
 
     function startCloudPolling() {
       if (cloudPollTimer) clearInterval(cloudPollTimer);
-      if (incomingWatchTimer) clearInterval(incomingWatchTimer);
-
       if (getCleanFirebaseBaseUrl() || hasSupabaseConfigured()) {
         pullSharedFromCloud(false);
         cloudPollTimer = setInterval(() => pullSharedFromCloud(false), POLL_INTERVAL_MS);
-      }
-
-      if (getCleanFirebaseBaseUrl()) {
-        checkIncomingRtcCalls();
-        incomingWatchTimer = setInterval(() => checkIncomingRtcCalls(), 4000);
       }
     }
 
@@ -2279,9 +1961,6 @@
         if (!appData.directMessages || typeof appData.directMessages !== "object") {
           appData.directMessages = {};
         }
-        if (!appData.liveChatAccess || typeof appData.liveChatAccess !== "object") {
-          appData.liveChatAccess = { approvedUsers: [], pendingRequests: [] };
-        }
 
         if (!appData.userId) {
           appData.userId = generateUserId();
@@ -2310,7 +1989,6 @@
             cloudFetch("myschool_shared/pendingPosts", "PUT", bundle.pendingPosts).catch(() => {});
             cloudFetch("myschool_shared/friendRequests", "PUT", bundle.friendRequests).catch(() => {});
             cloudFetch("myschool_shared/chats", "PUT", bundle.chats).catch(() => {});
-            cloudFetch("myschool_shared/liveChatAccess", "PUT", bundle.liveChatAccess).catch(() => {});
           }
           if (hasSupabaseConfigured()) {
             pushSharedToSupabase(bundle).catch(() => {});
@@ -2357,6 +2035,7 @@
     }
 
     function openPage(pageKey) {
+      stopVoiceDictation();
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       const page = document.getElementById("page-" + pageKey);
@@ -2391,7 +2070,7 @@
       document.getElementById("videoLinkStatusHint").textContent = "";
       document.getElementById("postDescInput").value = "";
       document.getElementById("postVisibilitySelect").value = "public";
-      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Fast Load / Cloudinary / YouTube / Google Drive)";
+      document.getElementById("pickedFileLabel").textContent = "ဖိုင် မရွေးရသေးပါ (Gallery / Camera / Cloudinary / Video Link)";
       const prev = document.getElementById("pickedPreview");
       prev.style.display = "none";
       prev.innerHTML = "";
@@ -2409,11 +2088,18 @@
     }
 
     function closeUploadModal() {
+      stopVoiceDictation();
       document.getElementById("uploadModal").classList.remove("open");
     }
 
     function openGalleryPicker() {
       const inp = document.getElementById("galleryFileInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    function openPostCameraPicker() {
+      const inp = document.getElementById("postCameraInput");
       inp.value = "";
       inp.click();
     }
@@ -2436,13 +2122,13 @@
       const normalized = normalizeInputUrl(raw);
       const parsed = parseVideoLink(normalized);
       if (hintEl && parsed) {
-        hintEl.textContent = `✓ ${parsed.label} တန်းကြည့်ရန် အဆင်သင့်ဖြစ်ပါပြီ`;
+        hintEl.textContent = `✓ ${parsed.label} ကြည့်ရှုရန် အဆင်သင့်ဖြစ်ပါပြီ`;
       }
 
       if (pickedMedia.file || !parsed) return;
       prev.style.display = "block";
       if (parsed.kind === "youtube" || parsed.kind === "gdrive") {
-        prev.innerHTML = `<iframe src="${esc(parsed.embedUrl)}" allowfullscreen allow="autoplay"></iframe>`;
+        prev.innerHTML = `<iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe>`;
       } else if (parsed.kind === "video_url") {
         prev.innerHTML = `<video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata"></video>`;
       }
@@ -2465,7 +2151,7 @@
       const isVid = file.type.startsWith("video/");
       const isImg = file.type.startsWith("image/");
       if (!isVid && !isImg) {
-        alert("Gallery ထဲမှ ပုံ သို့မဟုတ် ဗီဒီယို ဖိုင်ကိုသာ ရွေးချယ်ပါ။");
+        alert("Gallery / Camera ထဲမှ ပုံ သို့မဟုတ် ဗီဒီယို ဖိုင်ကိုသာ ရွေးချယ်ပါ။");
         return;
       }
 
@@ -2519,6 +2205,7 @@
     }
 
     async function publishPost() {
+      stopVoiceDictation();
       const cat = document.getElementById("postCategorySelect").value;
       const visibility = document.getElementById("postVisibilitySelect").value || "public";
       const topicInput = document.getElementById("postTopicInput").value.trim();
@@ -2802,12 +2489,11 @@
 
       if (!effectiveUrl) return "";
 
-      const parsed = parseVideoLink(effectiveUrl);
-      if (parsed && (parsed.kind === "gdrive" || parsed.kind === "youtube")) {
-        return `<div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen allow="autoplay"></iframe></div>`;
-      }
-
-      if (directVideo || p.mediaType === "video" || (parsed && parsed.kind === "video_url")) {
+      if (directVideo) {
+        const parsed = parseVideoLink(effectiveUrl);
+        if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
+          return `<div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>`;
+        }
         return `
           <div class="media-frame"><video src="${esc(effectiveUrl)}" controls playsinline preload="metadata"></video></div>
           ${p.durationSec ? `<span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>` : ""}
@@ -2818,6 +2504,27 @@
         return `<div class="media-frame"><img src="${esc(effectiveUrl)}" alt="Post image" loading="lazy" onclick="openImageLightbox(this.src)" /></div>`;
       }
 
+      if (p.mediaType === "video") {
+        return `
+          <div class="media-frame"><video src="${esc(effectiveUrl)}" controls playsinline preload="metadata"></video></div>
+          ${p.durationSec ? `<span class="duration-pill">🎬 ကြာချိန်: ${formatDuration(p.durationSec)}</span>` : ""}
+        `;
+      }
+
+      const parsed = parseVideoLink(effectiveUrl);
+      if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
+        const directBtnStyle = parsed.kind === "youtube" ? ' style="display:none;"' : "";
+        return `
+          <div class="media-frame"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>
+          <div class="row" style="margin-top: 6px;">
+            <span class="badge">${esc(parsed.label)}</span>
+            <a class="btn-link btn-sm"${directBtnStyle} href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(parsed.rawUrl)}')">🔗 တိုက်ရိုက်ဖွင့်ရန်</a>
+          </div>
+        `;
+      }
+      if (parsed && parsed.kind === "video_url") {
+        return `<div class="media-frame"><video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata"></video></div>`;
+      }
       return `<div class="code-box" style="margin-top:8px;"><a href="javascript:void(0)" onclick="openExternalUrlSafe('${esc(effectiveUrl)}')" style="color:var(--accent);">${esc(effectiveUrl)}</a></div>`;
     }
 
@@ -2972,26 +2679,57 @@
         .join("");
     }
 
-    async function startLiveCam() {
-      if (!canUseLiveAndChat()) {
-        alert("Live သုံးရန် Owner ခွင့်ပြုချက် လိုအပ်ပါသည်။");
-        return;
-      }
+    async function startLiveCam(facingOverride = null) {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           alert("ဒီ Browser/WebView မှာ Camera/Mic API မရပါ။ HTTPS link မှ ဖွင့်ပါ သို့မဟုတ် App Permission ဖွင့်ပါ။");
           return;
         }
-        if (camStream) stopLiveCam();
-        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        if (facingOverride) {
+          liveFacingMode = facingOverride;
+        }
+        if (camStream) {
+          camStream.getTracks().forEach(t => t.stop());
+          camStream = null;
+        }
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: liveFacingMode },
+          audio: true
+        });
         const vid = document.getElementById("liveVideoEl");
         vid.srcObject = camStream;
-        alert("Camera ဖွင့်ပြီးပါပြီ။");
+        alert(`Camera (${liveFacingMode === "environment" ? "နောက်ကင်မရာ" : "ရှေ့ကင်မရာ"}) ဖွင့်ပြီးပါပြီ။`);
       } catch (e) {
         alert(
           "Camera ဖွင့်မရပါ: " + e.message +
           "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Camera/Mic Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
         );
+      }
+    }
+
+    async function switchLiveCameraFacing() {
+      liveFacingMode = liveFacingMode === "user" ? "environment" : "user";
+      await startLiveCam(liveFacingMode);
+    }
+
+    function captureLiveSnapshot() {
+      const vid = document.getElementById("liveVideoEl");
+      const box = document.getElementById("liveSnapshotPreview");
+      if (!vid || !camStream || !vid.videoWidth || !vid.videoHeight) {
+        alert("ပထမ Camera ဖွင့်ပါ။");
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = vid.videoWidth;
+      canvas.height = vid.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      if (box) {
+        box.innerHTML = `
+          <div class="muted" style="margin-bottom:4px;">ရိုက်ယူထားသော Live Snapshot:</div>
+          <img src="${dataUrl}" class="chat-media-preview" style="max-width:100%; max-height:220px;" onclick="openImageLightbox(this.src)" />
+        `;
       }
     }
 
@@ -3008,10 +2746,6 @@
     }
 
     async function toggleLiveFlag() {
-      if (!canUseLiveAndChat()) {
-        alert("Live သုံးရန် Owner ခွင့်ပြုချက် လိုအပ်ပါသည်။");
-        return;
-      }
       appData.isLive = !appData.isLive;
       await saveData(false);
       renderHeaderAndStatus();
@@ -3034,10 +2768,6 @@
     }
 
     async function toggleVoiceRecord() {
-      if (!canUseLiveAndChat()) {
-        alert("Voice Chat သုံးရန် Owner ခွင့်ပြုချက် လိုအပ်ပါသည်။");
-        return;
-      }
       const btn = document.getElementById("recBtn");
       const statusEl = document.getElementById("recStatus");
       const sel = document.getElementById("voiceFriendSelect");
@@ -3162,7 +2892,6 @@
       await saveData(true);
       renderFriendsAndChat();
       renderVoiceFriendOptions();
-      renderRtcTargetOptions();
       renderNotifBadge();
       alert("Friend Invite ပို့ပြီးပါပြီ!");
     }
@@ -3184,7 +2913,6 @@
       await saveData(true);
       renderFriendsAndChat();
       renderVoiceFriendOptions();
-      renderRtcTargetOptions();
       renderNotifBadge();
     }
 
@@ -3202,10 +2930,6 @@
     }
 
     function openDmModal(friendId, friendName) {
-      if (!canUseLiveAndChat()) {
-        alert("Chat သုံးရန် Owner ခွင့်ပြုချက် လိုအပ်ပါသည်။");
-        return;
-      }
       activeDmTarget = { id: friendId, name: friendName || friendId };
       document.getElementById("dmTitle").textContent = `✉ ${activeDmTarget.name} သို့ စာပို့`;
       renderDmMessages();
@@ -3328,6 +3052,49 @@
       renderDmMessages();
     }
 
+    function openChatCameraPicker() {
+      const inp = document.getElementById("chatCameraInput");
+      if (!inp) return;
+      inp.value = "";
+      inp.click();
+    }
+
+    function clearChatAttachment() {
+      if (chatAttachment.previewUrl) {
+        try { URL.revokeObjectURL(chatAttachment.previewUrl); } catch (_) {}
+      }
+      chatAttachment = { type: "none", file: null, previewUrl: "", name: "", dataUrl: "" };
+      const bar = document.getElementById("chatAttachmentBar");
+      if (bar) bar.style.display = "none";
+    }
+
+    async function onChatCameraPicked(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const isVid = file.type.startsWith("video/");
+      const isImg = file.type.startsWith("image/");
+      if (!isVid && !isImg) {
+        alert("ပုံ သို့မဟုတ် ဗီဒီယို ဖိုင်ကိုသာ ရွေးချယ်ပါ။");
+        return;
+      }
+      clearChatAttachment();
+      const previewUrl = URL.createObjectURL(file);
+      const dataUrl = await readFileAsDataUrl(file);
+      chatAttachment = {
+        type: isVid ? "video" : "image",
+        file,
+        previewUrl,
+        name: file.name,
+        dataUrl: dataUrl || previewUrl
+      };
+      const bar = document.getElementById("chatAttachmentBar");
+      const lbl = document.getElementById("chatAttachmentLabel");
+      if (bar && lbl) {
+        bar.style.display = "flex";
+        lbl.textContent = `📷 ရွေးထားသည်: ${file.name}`;
+      }
+    }
+
     function renderFriendsAndChat() {
       const codeBox = document.getElementById("myInviteCodeBox");
       if (codeBox) codeBox.textContent = appData.userId;
@@ -3365,7 +3132,6 @@
                     <span>${esc(f.name || f.id)}</span>
                   </div>
                   <div class="row-wrap">
-                    ${appData.isOwner ? `<button class="btn-ok btn-sm" onclick="openPage('live'); startOneToOneCall('${esc(f.id)}', '${esc(f.name || f.id)}', true);">📹 Call</button>` : ""}
                     ${cleanPhone ? `<a class="btn-link btn-ok btn-sm" href="tel:${esc(cleanPhone)}">📞 Call</a>` : ""}
                     <button class="btn-primary btn-sm" onclick="openDmModal('${esc(f.id)}', '${esc(f.name || f.id)}')">✉ စာပို့</button>
                   </div>
@@ -3393,6 +3159,14 @@
                  </div>`
               : "";
 
+            let mediaHtml = "";
+            const mediaSrc = c.mediaUrl || c.mediaDataUrl || "";
+            if (mediaSrc && c.mediaType === "image") {
+              mediaHtml = `<img src="${esc(mediaSrc)}" class="chat-media-preview" alt="Chat image" onclick="openImageLightbox(this.src)" />`;
+            } else if (mediaSrc && c.mediaType === "video") {
+              mediaHtml = `<video src="${esc(mediaSrc)}" class="chat-media-preview" controls playsinline preload="metadata"></video>`;
+            }
+
             return `
               <div class="chat-bubble">
                 <div class="row">
@@ -3403,7 +3177,8 @@
                   </div>
                   ${actionsHtml}
                 </div>
-                <div style="margin-top: 4px; white-space: pre-line;">${esc(c.text)}</div>
+                ${c.text ? `<div style="margin-top: 4px; white-space: pre-line;">${esc(c.text)}</div>` : ""}
+                ${mediaHtml}
               </div>
             `;
           })
@@ -3413,23 +3188,35 @@
     }
 
     async function sendChatMessage() {
-      if (!canUseLiveAndChat()) {
-        alert("Chat သုံးရန် Owner ခွင့်ပြုချက် လိုအပ်ပါသည်။");
-        return;
-      }
+      stopVoiceDictation();
       const inp = document.getElementById("chatTextInput");
       const txt = inp.value.trim();
-      if (!txt) return;
+      const hasAtt = Boolean(chatAttachment.file || chatAttachment.dataUrl);
+      if (!txt && !hasAtt) return;
+
       const senderName = appData.profile.name || appData.userId;
+      let mediaUrl = chatAttachment.dataUrl || "";
+      let mediaType = chatAttachment.type || "none";
+
+      if (chatAttachment.file) {
+        try {
+          const uploaded = await uploadToCloudinary(chatAttachment.file);
+          if (uploaded) mediaUrl = uploaded;
+        } catch (_) {}
+      }
+
       appData.chats.push({
         id: "ch_" + Date.now(),
         sender: senderName,
         senderId: appData.userId,
-        text: txt,
+        text: txt || (mediaType === "video" ? "📷 ဗီဒီယို ပို့ထားသည်" : "📷 ဓာတ်ပုံ ပို့ထားသည်"),
+        mediaType,
+        mediaUrl,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       inp.value = "";
-      addNotification(`${senderName}: ${txt}`);
+      clearChatAttachment();
+      addNotification(`${senderName}: ${txt || "Media"}`);
       await saveData(true);
       renderFriendsAndChat();
     }
@@ -3766,8 +3553,6 @@
     async function renderEverything() {
       renderHeaderAndStatus();
       renderTopActiveStrip();
-      renderLiveChatGate();
-      renderRtcTargetOptions();
       renderSettingsInputs();
       renderCheckItems();
       renderFriendsAndChat();
