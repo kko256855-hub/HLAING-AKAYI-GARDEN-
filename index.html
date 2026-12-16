@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My School v1.1.2</title>
+  <title>My School v1.1.3</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0e1117;
@@ -541,7 +541,7 @@
       <div class="brand">
         <span class="logo-box">MS</span>
         <span>My School</span>
-        <span class="version-tag" id="appVersionBadge">v1.1.2</span>
+        <span class="version-tag" id="appVersionBadge">v1.1.3</span>
       </div>
       <div class="header-actions">
         <span id="roleBadge" class="badge">Member</span>
@@ -811,7 +811,7 @@
       <div class="card">
         <div class="row">
           <h3 style="font-size: 16px;">💾 Database စနစ် & Version</h3>
-          <span class="badge owner" id="settingsVersionBadge">Version 1.1.2</span>
+          <span class="badge owner" id="settingsVersionBadge">Version 1.1.3</span>
         </div>
         <p class="muted" id="dbStatsText" style="margin-top: 4px;">Database အချက်အလက် စစ်ဆေးနေသည်...</p>
         <div class="row-wrap" style="margin-top: 10px;">
@@ -973,7 +973,7 @@
   </nav>
 
   <script>
-    const APP_VERSION = "1.1.2";
+    const APP_VERSION = "1.1.3";
     const DEFAULT_CLOUD_DB_URL = "https://my-school-projects-2d389-default-rtdb.asia-southeast1.firebasedatabase.app";
     const SUPABASE_URL = "https://eemviieoahzcpprluorm.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vfkHDfGlGM2Arp7lQw2C3w__jxaYaof";
@@ -988,12 +988,16 @@
     const IDB_VERSION = 2;
     const STORE_META = "app_meta";
     const STORE_MEDIA = "media_blobs";
+    const IMAGE_CACHE_NAME = "MySchool_Image_Cache_v1";
     const MAX_VIDEO_SECONDS = 30 * 60;
     const MAX_INLINE_MEDIA_BYTES = 1.5 * 1024 * 1024;
+    const MAX_IMAGE_DIMENSION = 1280;
+    const IMAGE_JPEG_QUALITY = 0.78;
     const POLL_INTERVAL_MS = 30000;
 
     let dbInstance = null;
     const objectUrlCache = new Map();
+    const imageBlobUrlCache = new Map();
     let cloudPollTimer = null;
     let activeDmTarget = null;
 
@@ -1053,6 +1057,101 @@
       return u;
     }
 
+    function optimizeFastImageUrl(url) {
+      const u = normalizeInputUrl(url);
+      if (!u) return "";
+      if (u.includes("res.cloudinary.com") && u.includes("/image/upload/") && !u.includes("/image/upload/f_auto")) {
+        return u.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_900/");
+      }
+      return u;
+    }
+
+    async function compressImageFile(file) {
+      if (!file || !file.type || !file.type.startsWith("image/")) return file;
+      if (file.type === "image/gif") return file;
+
+      return new Promise((resolve) => {
+        const tempUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
+              if (width >= height) {
+                height = Math.round((height * MAX_IMAGE_DIMENSION) / width);
+                width = MAX_IMAGE_DIMENSION;
+              } else {
+                width = Math.round((width * MAX_IMAGE_DIMENSION) / height);
+                height = MAX_IMAGE_DIMENSION;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, width);
+            canvas.height = Math.max(1, height);
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              URL.revokeObjectURL(tempUrl);
+              return resolve(file);
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(
+              (blob) => {
+                URL.revokeObjectURL(tempUrl);
+                if (!blob || blob.size >= file.size) {
+                  return resolve(file);
+                }
+                const compressedFile = new File(
+                  [blob],
+                  (file.name || "image").replace(/\.[^.]+$/, "") + ".jpg",
+                  { type: "image/jpeg", lastModified: Date.now() }
+                );
+                resolve(compressedFile);
+              },
+              "image/jpeg",
+              IMAGE_JPEG_QUALITY
+            );
+          } catch (_) {
+            URL.revokeObjectURL(tempUrl);
+            resolve(file);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          resolve(file);
+        };
+        img.src = tempUrl;
+      });
+    }
+
+    async function getCachedImageUrl(url) {
+      const cleanUrl = optimizeFastImageUrl(url);
+      if (!cleanUrl) return "";
+      if (cleanUrl.startsWith("data:") || cleanUrl.startsWith("blob:")) return cleanUrl;
+      if (imageBlobUrlCache.has(cleanUrl)) return imageBlobUrlCache.get(cleanUrl);
+
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open(IMAGE_CACHE_NAME);
+          let resp = await cache.match(cleanUrl);
+          if (!resp) {
+            const netResp = await fetch(cleanUrl, { mode: "cors" });
+            if (netResp && netResp.ok) {
+              await cache.put(cleanUrl, netResp.clone());
+              resp = netResp;
+            }
+          }
+          if (resp && resp.ok) {
+            const blob = await resp.blob();
+            const objUrl = URL.createObjectURL(blob);
+            imageBlobUrlCache.set(cleanUrl, objUrl);
+            return objUrl;
+          }
+        } catch (_) {}
+      }
+
+      return cleanUrl;
+    }
+
     function openIndexedDB() {
       return new Promise((resolve, reject) => {
         if (dbInstance) return resolve(dbInstance);
@@ -1109,7 +1208,7 @@
       const db = await openIndexedDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_MEDIA, "readonly");
-        const req = tx.objectStore(STORE_MEDIA).getAllKeys();
+        const req = tx.objectStore(storeName).getAllKeys();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
@@ -1173,10 +1272,13 @@
     }
 
     async function uploadToCloudinary(file) {
-      const resourceType = file && file.type && file.type.startsWith("video/") ? "video" : "image";
+      const preparedFile = file && file.type && file.type.startsWith("image/")
+        ? await compressImageFile(file)
+        : file;
+      const resourceType = preparedFile && preparedFile.type && preparedFile.type.startsWith("video/") ? "video" : "image";
       const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", preparedFile);
       formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
       const res = await fetch(endpoint, {
@@ -1187,7 +1289,8 @@
         throw new Error(`Cloudinary Upload HTTP ${res.status}`);
       }
       const data = await res.json();
-      return optimizeFastVideoUrl(data.secure_url || "");
+      const rawUrl = data.secure_url || "";
+      return resourceType === "image" ? optimizeFastImageUrl(rawUrl) : optimizeFastVideoUrl(rawUrl);
     }
 
     const initialData = {
@@ -1793,6 +1896,7 @@
             video: rp.video || lp?.video || "",
             mediaUrl: rp.mediaUrl || lp?.mediaUrl || "",
             mediaDataUrl: rp.mediaDataUrl || lp?.mediaDataUrl || "",
+            mediaId: lp?.mediaId || rp.mediaId || "",
             likes: Math.max(Number(rp.likes || 0), Number(lp?.likes || 0)),
             hearts: Math.max(Number(rp.hearts || 0), Number(lp?.hearts || 0)),
             liked: lp ? Boolean(lp.liked) : Boolean(rp.liked),
@@ -2155,18 +2259,23 @@
         return;
       }
 
-      const tempUrl = URL.createObjectURL(file);
-      const prev = document.getElementById("pickedPreview");
-      const inlineDataUrl = await readFileAsDataUrl(file);
-
       if (isImg) {
+        const compressedImg = await compressImageFile(file);
+        const tempUrl = URL.createObjectURL(compressedImg);
+        const prev = document.getElementById("pickedPreview");
+        const inlineDataUrl = await readFileAsDataUrl(compressedImg);
         if (pickedMedia.previewUrl) URL.revokeObjectURL(pickedMedia.previewUrl);
-        pickedMedia = { type: "image", file, previewUrl: tempUrl, name: file.name, durationSec: 0, dataUrl: inlineDataUrl };
-        document.getElementById("pickedFileLabel").textContent = "ရွေးထားသော ပုံ: " + file.name;
+        pickedMedia = { type: "image", file: compressedImg, previewUrl: tempUrl, name: compressedImg.name, durationSec: 0, dataUrl: inlineDataUrl };
+        const kb = Math.round(compressedImg.size / 1024);
+        document.getElementById("pickedFileLabel").textContent = `ရွေးထားသော ပုံ: ${compressedImg.name} (${kb} KB)`;
         prev.style.display = "block";
         prev.innerHTML = `<img src="${tempUrl}" alt="Selected image" onclick="openImageLightbox(this.src)" />`;
         return;
       }
+
+      const tempUrl = URL.createObjectURL(file);
+      const prev = document.getElementById("pickedPreview");
+      const inlineDataUrl = await readFileAsDataUrl(file);
 
       const probeVideo = document.createElement("video");
       probeVideo.preload = "metadata";
@@ -2236,6 +2345,9 @@
             if (cloudUrl) {
               uploadedUrl = cloudUrl;
               mediaType = pickedMedia.type;
+              if (mediaType === "image") {
+                await getCachedImageUrl(uploadedUrl);
+              }
             }
           } catch (_) {}
         }
@@ -2501,7 +2613,8 @@
       }
 
       if (p.mediaType === "image") {
-        return `<div class="media-frame"><img src="${esc(effectiveUrl)}" alt="Post image" loading="lazy" onclick="openImageLightbox(this.src)" /></div>`;
+        const fastImgSrc = await getCachedImageUrl(effectiveUrl);
+        return `<div class="media-frame"><img src="${esc(fastImgSrc)}" alt="Post image" decoding="async" onclick="openImageLightbox(this.src)" /></div>`;
       }
 
       if (p.mediaType === "video") {
@@ -3078,20 +3191,21 @@
         return;
       }
       clearChatAttachment();
-      const previewUrl = URL.createObjectURL(file);
-      const dataUrl = await readFileAsDataUrl(file);
+      const processedFile = isImg ? await compressImageFile(file) : file;
+      const previewUrl = URL.createObjectURL(processedFile);
+      const dataUrl = await readFileAsDataUrl(processedFile);
       chatAttachment = {
         type: isVid ? "video" : "image",
-        file,
+        file: processedFile,
         previewUrl,
-        name: file.name,
+        name: processedFile.name,
         dataUrl: dataUrl || previewUrl
       };
       const bar = document.getElementById("chatAttachmentBar");
       const lbl = document.getElementById("chatAttachmentLabel");
       if (bar && lbl) {
         bar.style.display = "flex";
-        lbl.textContent = `📷 ရွေးထားသည်: ${file.name}`;
+        lbl.textContent = `📷 ရွေးထားသည်: ${processedFile.name}`;
       }
     }
 
