@@ -249,6 +249,81 @@
       margin-bottom: 14px;
     }
 
+    /* Cartoon Horizontal Swipe Shelf */
+    .cartoon-shelf-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cartoon-swipe-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 2px 6px;
+      scrollbar-width: none;
+    }
+    .cartoon-swipe-track::-webkit-scrollbar { display: none; }
+
+    .cartoon-item-card {
+      flex: 0 0 185px;
+      scroll-snap-align: start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cartoon-thumb-box {
+      width: 100%;
+      height: 112px;
+      border-radius: 9px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .cartoon-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cartoon-sub-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(47, 129, 247, 0.92);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .cartoon-title-txt {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
     .pending-card {
       background: var(--surface);
       border: 1px solid rgba(210, 153, 34, 0.5);
@@ -534,7 +609,7 @@
   <input id="galleryFileInput" type="file" accept="image/*,video/*" style="display:none;" onchange="onGalleryFilePicked(event)" />
   <input id="postCameraInput" type="file" accept="image/*,video/*" capture="environment" style="display:none;" onchange="onGalleryFilePicked(event)" />
   <input id="chatCameraInput" type="file" accept="image/*,video/*" capture="environment" style="display:none;" onchange="onChatCameraPicked(event)" />
-  <input id="importDbInput" type="file" accept=".json" style="display:none;" onchange="importDatabaseFile(event)" />
+  <input id="cartoonThumbFileInput" type="file" accept="image/*" style="display:none;" onchange="onCartoonThumbPicked(event)" />
 
   <header class="top-header">
     <div class="brand-bar">
@@ -553,6 +628,7 @@
 
     <nav class="cat-menu" id="categoryMenu">
       <button class="cat-btn active" data-cat="All" onclick="selectCategory('All')">အားလုံး</button>
+      <button class="cat-btn" data-cat="ကာတွန်း" onclick="selectCategory('ကာတွန်း')">ကာတွန်း</button>
       <button class="cat-btn" data-cat="မူကြို" onclick="selectCategory('မူကြို')">မူကြို</button>
       <button class="cat-btn" data-cat="ကျူရှင်" onclick="selectCategory('ကျူရှင်')">ကျူရှင်</button>
       <button class="cat-btn" data-cat="စာပေ" onclick="selectCategory('စာပေ')">စာပေ</button>
@@ -573,6 +649,17 @@
       <div id="ownerPendingSection" style="display:none;"></div>
       <div id="myPendingNoticeBox"></div>
 
+      <div id="cartoonSwipeSection" class="cartoon-shelf-card">
+        <div class="row">
+          <div>
+            <strong style="font-size: 15px;">🎬 ကာတွန်း — မြန်မာစာတန်းထိုး (Free)</strong>
+            <div class="muted" style="margin-top: 2px;">ဘယ်-ညာ လက်နဲ့ ပွတ်ဆွဲရွေးချယ်ပြီး နှိပ်ကြည့်နိုင်ပါသည်</div>
+          </div>
+          <button class="btn-primary btn-sm" onclick="openCartoonEditorModal()">+ ကာတွန်းထည့်</button>
+        </div>
+        <div id="cartoonSwipeTrack" class="cartoon-swipe-track"></div>
+      </div>
+
       <div class="card" style="padding: 10px 12px; margin-bottom: 12px;">
         <div class="row">
           <input id="topicSearchInput" type="text" placeholder="🔍 ခေါင်းစဉ်ဖြင့် ရှာဖွေရန်..." oninput="renderPosts()" />
@@ -581,8 +668,6 @@
         <div class="row-wrap" style="margin-top: 8px;">
           <button id="viewGroupedBtn" class="btn-sm btn-primary" onclick="setFeedViewMode('grouped')">📚 ခေါင်းစဉ်အလိုက်</button>
           <button id="viewTimelineBtn" class="btn-sm" onclick="setFeedViewMode('timeline')">🕒 အားလုံး</button>
-          <button id="topLikeBtn" class="btn-sm" onclick="toggleFeaturedReaction('like')">👍 (<span id="topLikeCount">0</span>)</button>
-          <button id="topHeartBtn" class="btn-sm btn-heart" onclick="toggleFeaturedReaction('heart')">❤ (<span id="topHeartCount">0</span>)</button>
         </div>
       </div>
 
@@ -624,10 +709,18 @@
       </div>
 
       <div class="card">
-        <h3 style="font-size: 16px;">🎙 Voice Message & Voice-to-Text</h3>
+        <div class="row">
+          <h3 style="font-size: 16px;">🎙 Voice Message & Voice-to-Text</h3>
+          <span id="voicePermBadge" class="badge">Mic: စစ်ဆေးနေသည်</span>
+        </div>
         <p class="muted" style="margin-top: 4px;">
-          Friend ရွေးချယ်ပြီး အသံသွင်းနိုင်ပါသည် သို့မဟုတ် အသံမှ စာအဖြစ် ပြောင်းလဲနိုင်ပါသည်
+          Friend သို့မဟုတ် Group ရွေးချယ်ပြီး Voice Message / Voice-to-Text ကို တိုက်ရိုက်ပို့နိုင်ပါသည်
         </p>
+
+        <div class="row-wrap" style="margin-top: 8px;">
+          <button class="btn-sm" onclick="checkAndRequestVoicePermissions(true)">🛡 Voice Permissions ခွင့်တောင်းမယ်</button>
+          <span id="voicePermStatusText" class="muted"></span>
+        </div>
 
         <div style="margin-top: 10px;">
           <label class="muted">ပို့မည့် Friend / အုပ်စု ရွေးချယ်ပါ</label>
@@ -636,8 +729,17 @@
 
         <div class="row-wrap" style="margin-top: 10px;">
           <button id="recBtn" class="btn-primary btn-sm" onclick="toggleVoiceRecord()">🎤 အသံသွင်းမယ်</button>
+          <button id="sendVoiceNowBtn" class="btn-ok btn-sm" onclick="sendRecordedVoiceNow()" disabled>📤 Voice ပို့မယ်</button>
           <button id="liveVoiceDictateBtn" class="btn-ok btn-sm" onclick="toggleVoiceDictation('liveVoiceTranscriptInput', 'liveVoiceDictateBtn')">🎙 Voice စာရိုက်မယ်</button>
           <span id="recStatus" class="muted">အသင့်ရှိသည်</span>
+        </div>
+
+        <div id="voiceDraftBox" style="display:none; margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);">
+          <div class="row">
+            <span class="muted" id="voiceDraftLabel">အသံသွင်းထားသော Voice အသင့်ရှိသည်</span>
+            <button class="btn-warn btn-sm" style="padding:2px 7px; font-size:11px;" onclick="discardVoiceDraft()">✕ ဖျက်မယ်</button>
+          </div>
+          <audio id="voiceDraftAudio" controls style="width: 100%; margin-top: 6px;"></audio>
         </div>
 
         <div style="margin-top: 10px;">
@@ -741,6 +843,7 @@
         </div>
         <div class="row-wrap" style="margin-top: 12px;">
           <button class="btn-primary btn-sm" onclick="requestBrowserPermissions()">🛡 Permissions ခွင့်တောင်းမယ်</button>
+          <button class="btn-sm" onclick="checkAndRequestVoicePermissions(true)">🎙 Voice Permission</button>
           <button class="btn-sm" onclick="openOpenWebsiteLink()">🌐 Open Website Link</button>
         </div>
       </div>
@@ -807,20 +910,46 @@
           </div>
         </div>
       </div>
-
-      <div class="card">
-        <div class="row">
-          <h3 style="font-size: 16px;">💾 Database စနစ် & Version</h3>
-          <span class="badge owner" id="settingsVersionBadge">Version 1.1.3</span>
-        </div>
-        <p class="muted" id="dbStatsText" style="margin-top: 4px;">Database အချက်အလက် စစ်ဆေးနေသည်...</p>
-        <div class="row-wrap" style="margin-top: 10px;">
-          <button class="btn-primary btn-sm" onclick="exportDatabaseFile()">⬇ Database အရန်သိမ်းမယ် (Backup)</button>
-          <button class="btn-sm" onclick="document.getElementById('importDbInput').click()">⬆ Backup ပြန်သွင်းမယ်</button>
-        </div>
-      </div>
     </section>
   </main>
+
+  <div id="cartoonEditorModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row">
+        <h3 style="font-size: 16px;" id="cartoonEditorTitle">🎬 မြန်မာစာတန်းထိုး ကာတွန်း ထည့်/ပြင်ရန်</h3>
+        <button class="btn-sm" onclick="closeCartoonEditorModal()">✕</button>
+      </div>
+      <div style="margin-top: 12px;">
+        <label class="muted">ကာတွန်း ခေါင်းစဉ်</label>
+        <input id="cartoonTitleInput" type="text" placeholder="ဥပမာ - ကာတွန်းကား (၁) - မြန်မာစာတန်းထိုး" style="margin-top: 4px;" />
+      </div>
+      <div style="margin-top: 12px;">
+        <label class="muted">ကာတွန်း ဗီဒီယို Link (YouTube / Google Drive / MP4)</label>
+        <input id="cartoonVideoInput" type="text" placeholder="https://youtu.be/... သို့မဟုတ် https://drive.google.com/..." style="margin-top: 4px;" />
+      </div>
+      <div style="margin-top: 12px;">
+        <label class="muted">ကာတွန်းကားပုံ (Image URL သို့မဟုတ် ဖုန်းထဲမှ ရွေးရန်)</label>
+        <div class="row" style="margin-top: 4px;">
+          <input id="cartoonThumbInput" type="text" placeholder="ပုံ Link (သို့မဟုတ် ပုံရွေးမယ် နှိပ်ပါ)" />
+          <button class="btn-sm" onclick="triggerCartoonThumbPick()">🖼 ပုံရွေးမယ်</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top: 14px;">
+        <button class="btn-sm" onclick="closeCartoonEditorModal()">မလုပ်တော့ပါ</button>
+        <button class="btn-ok btn-sm" onclick="saveCartoonItem()">သိမ်းမယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartoonPlayerModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row">
+        <h3 style="font-size: 15px;" id="cartoonPlayerTitle">🎬 ကာတွန်း ကြည့်ရှုရန်</h3>
+        <button class="btn-sm" onclick="closeCartoonPlayerModal()">✕</button>
+      </div>
+      <div id="cartoonPlayerBody" style="margin-top: 10px;"></div>
+    </div>
+  </div>
 
   <div id="uploadModal" class="modal-bg">
     <div class="modal-card">
@@ -836,6 +965,7 @@
       <div style="margin-top: 12px;">
         <label class="muted">ကဏ္ဍ ရွေးချယ်ပါ</label>
         <select id="postCategorySelect" style="margin-top: 4px;">
+          <option value="ကာတွန်း">ကာတွန်း</option>
           <option value="မူကြို">မူကြို</option>
           <option value="ကျူရှင်">ကျူရှင်</option>
           <option value="စာပေ">စာပေ</option>
@@ -857,7 +987,7 @@
 
       <div style="margin-top: 12px;">
         <label class="muted">ခေါင်းစဉ် (Topic Title)</label>
-        <input id="postTopicInput" type="text" list="existingTopicsList" placeholder="ဥပမာ - အင်္ဂလိပ်စာ သင်ခန်းစာ (၁)" style="margin-top: 4px;" />
+        <input id="postTopicInput" type="text" list="existingTopicsList" placeholder="ဥပမာ - မြန်မာစာတန်းထိုး ကာတွန်း (၁)" style="margin-top: 4px;" />
         <datalist id="existingTopicsList"></datalist>
       </div>
 
@@ -884,7 +1014,7 @@
           <label class="muted">အသေးစိတ် စာသား (Description)</label>
           <button id="postVoiceBtn" class="btn-sm" onclick="toggleVoiceDictation('postDescInput', 'postVoiceBtn')">🎙 Voice စာရိုက်မယ်</button>
         </div>
-        <textarea id="postDescInput" rows="3" placeholder="သင်ခန်းစာ အကြောင်းအရာ အသေးစိတ် ရေးပါ သို့မဟုတ် 🎙 Voice နှိပ်ပါ..." style="margin-top: 4px;"></textarea>
+        <textarea id="postDescInput" rows="3" placeholder="သင်ခန်းစာ / ကာတွန်း အကြောင်းအရာ အသေးစိတ် ရေးပါ သို့မဟုတ် 🎙 Voice နှိပ်ပါ..." style="margin-top: 4px;"></textarea>
       </div>
 
       <div class="row" style="margin-top: 14px;">
@@ -1000,6 +1130,7 @@
     const imageBlobUrlCache = new Map();
     let cloudPollTimer = null;
     let activeDmTarget = null;
+    let editingCartoonId = null;
 
     function esc(str) {
       return String(str || "")
@@ -1204,16 +1335,6 @@
       });
     }
 
-    async function idbGetAllMediaKeys() {
-      const db = await openIndexedDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_MEDIA, "readonly");
-        const req = tx.objectStore(storeName).getAllKeys();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
     async function getMediaObjectUrl(mediaId, fallbackDataUrl = "") {
       if (mediaId) {
         if (objectUrlCache.has(mediaId)) return objectUrlCache.get(mediaId);
@@ -1275,7 +1396,10 @@
       const preparedFile = file && file.type && file.type.startsWith("image/")
         ? await compressImageFile(file)
         : file;
-      const resourceType = preparedFile && preparedFile.type && preparedFile.type.startsWith("video/") ? "video" : "image";
+      const isVideoOrAudio = preparedFile && preparedFile.type && (
+        preparedFile.type.startsWith("video/") || preparedFile.type.startsWith("audio/")
+      );
+      const resourceType = isVideoOrAudio ? "video" : "image";
       const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
       const formData = new FormData();
       formData.append("file", preparedFile);
@@ -1292,6 +1416,27 @@
       const rawUrl = data.secure_url || "";
       return resourceType === "image" ? optimizeFastImageUrl(rawUrl) : optimizeFastVideoUrl(rawUrl);
     }
+
+    const defaultCartoonSlots = [
+      {
+        id: "cart_slot_1",
+        title: "ကာတွန်းကား (၁) — မြန်မာစာတန်းထိုး",
+        thumbUrl: "",
+        videoUrl: ""
+      },
+      {
+        id: "cart_slot_2",
+        title: "ကာတွန်းကား (၂) — မြန်မာစာတန်းထိုး",
+        thumbUrl: "",
+        videoUrl: ""
+      },
+      {
+        id: "cart_slot_3",
+        title: "ကာတွန်းကား (၃) — မြန်မာစာတန်းထိုး",
+        thumbUrl: "",
+        videoUrl: ""
+      }
+    ];
 
     const initialData = {
       appVersion: APP_VERSION,
@@ -1313,6 +1458,7 @@
       friendRequests: [],
       presenceMap: {},
       directMessages: {},
+      cartoons: structuredClone(defaultCartoonSlots),
       checkItems: [
         { id: "chk_1", text: "သင်ခန်းစာ စစ်ဆေးရန် (ဖိနှိပ်ပါက Deleted ဖြစ်မည်)", checked: false, deleted: false, edited: false }
       ],
@@ -1322,7 +1468,7 @@
       profile: {
         name: "My School Member",
         phone: "",
-        bio: "မူကြို၊ ကျူရှင်၊ စာပေ၊ ဂီတ၊ ပန်းချီ၊ ရုပ်ရှင်၊ သီချင်း"
+        bio: "ကာတွန်း၊ မူကြို၊ ကျူရှင်၊ စာပေ၊ ဂီတ၊ ပန်းချီ၊ ရုပ်ရှင်၊ သီချင်း"
       },
       featuredLikes: 0,
       featuredHearts: 0,
@@ -1362,6 +1508,204 @@
       voices: []
     };
 
+    function renderCartoonSwipeSection() {
+      const section = document.getElementById("cartoonSwipeSection");
+      const track = document.getElementById("cartoonSwipeTrack");
+      if (!section || !track) return;
+
+      if (activeCategory !== "All" && activeCategory !== "ကာတွန်း") {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
+
+      const list = Array.isArray(appData.cartoons) && appData.cartoons.length
+        ? appData.cartoons
+        : defaultCartoonSlots;
+
+      track.innerHTML = list.map(item => {
+        const safeId = esc(item.id);
+        const title = esc(item.title || "မြန်မာစာတန်းထိုး ကာတွန်း");
+        const cleanThumb = optimizeFastImageUrl(item.thumbUrl || "");
+        const hasVideo = Boolean(normalizeInputUrl(item.videoUrl || ""));
+
+        const thumbInner = cleanThumb
+          ? `<img src="${esc(cleanThumb)}" alt="${title}" loading="lazy" />`
+          : `<div style="font-size:28px;">🎬</div>
+             <div class="muted" style="font-size:11px; margin-top:4px;">ကာတွန်းပုံ / Link</div>`;
+
+        return `
+          <div class="cartoon-item-card">
+            <div>
+              <div class="cartoon-thumb-box" onclick="playCartoonItem('${safeId}')">
+                <span class="cartoon-sub-badge">မြန်မာစာတန်းထိုး</span>
+                ${thumbInner}
+              </div>
+              <div class="cartoon-title-txt" style="margin-top: 7px;">${title}</div>
+              <div class="muted" style="font-size: 11px; margin-top: 2px;">
+                ${hasVideo ? "✓ ဗီဒီယို Link ထည့်ပြီး" : "Link ထည့်ရန် အသင့်ရှိသည်"}
+              </div>
+            </div>
+            <div class="row-wrap" style="gap: 5px;">
+              <button class="btn-primary btn-sm" style="flex:1; padding:4px 6px; font-size:11px;" onclick="playCartoonItem('${safeId}')">▶ ကြည့်မယ်</button>
+              <button class="btn-sm" style="padding:4px 6px; font-size:11px;" onclick="openCartoonEditorModal('${safeId}')">✏️</button>
+              <button class="btn-warn btn-sm" style="padding:4px 6px; font-size:11px;" onclick="deleteCartoonItem('${safeId}')">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openCartoonEditorModal(cartoonId = null) {
+      editingCartoonId = cartoonId || null;
+      const modal = document.getElementById("cartoonEditorModal");
+      const titleEl = document.getElementById("cartoonEditorTitle");
+      const nameInp = document.getElementById("cartoonTitleInput");
+      const vidInp = document.getElementById("cartoonVideoInput");
+      const thumbInp = document.getElementById("cartoonThumbInput");
+
+      if (editingCartoonId) {
+        const found = (appData.cartoons || []).find(c => c.id === editingCartoonId);
+        if (titleEl) titleEl.textContent = "✏️ မြန်မာစာတန်းထိုး ကာတွန်း ပြင်ရန်";
+        if (nameInp) nameInp.value = found?.title || "";
+        if (vidInp) vidInp.value = found?.videoUrl || "";
+        if (thumbInp) thumbInp.value = found?.thumbUrl || "";
+      } else {
+        if (titleEl) titleEl.textContent = "🎬 မြန်မာစာတန်းထိုး ကာတွန်း အသစ်ထည့်ရန်";
+        if (nameInp) nameInp.value = "";
+        if (vidInp) vidInp.value = "";
+        if (thumbInp) thumbInp.value = "";
+      }
+
+      if (modal) modal.classList.add("open");
+    }
+
+    function closeCartoonEditorModal() {
+      editingCartoonId = null;
+      const modal = document.getElementById("cartoonEditorModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    function triggerCartoonThumbPick() {
+      const inp = document.getElementById("cartoonThumbFileInput");
+      if (!inp) return;
+      inp.value = "";
+      inp.click();
+    }
+
+    async function onCartoonThumbPicked(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !file.type.startsWith("image/")) {
+        alert("ပုံဖိုင် (Image) ကိုသာ ရွေးချယ်ပါ။");
+        return;
+      }
+      const compressed = await compressImageFile(file);
+      const inlineDataUrl = await readFileAsDataUrl(compressed);
+      let finalUrl = inlineDataUrl || URL.createObjectURL(compressed);
+      try {
+        const cloudUrl = await uploadToCloudinary(compressed);
+        if (cloudUrl) finalUrl = cloudUrl;
+      } catch (_) {}
+
+      const thumbInp = document.getElementById("cartoonThumbInput");
+      if (thumbInp) thumbInp.value = finalUrl;
+    }
+
+    async function saveCartoonItem() {
+      const title = (document.getElementById("cartoonTitleInput")?.value || "").trim();
+      const videoUrl = normalizeInputUrl(document.getElementById("cartoonVideoInput")?.value || "");
+      const thumbUrl = normalizeInputUrl(document.getElementById("cartoonThumbInput")?.value || "");
+
+      if (!title && !videoUrl && !thumbUrl) {
+        alert("ကာတွန်း ခေါင်းစဉ်၊ ဗီဒီယို Link သို့မဟုတ် ပုံ တစ်ခုခု ထည့်ပါ။");
+        return;
+      }
+
+      appData.cartoons = Array.isArray(appData.cartoons) ? appData.cartoons : structuredClone(defaultCartoonSlots);
+
+      if (editingCartoonId) {
+        const idx = appData.cartoons.findIndex(c => c.id === editingCartoonId);
+        if (idx !== -1) {
+          appData.cartoons[idx] = {
+            ...appData.cartoons[idx],
+            title: title || appData.cartoons[idx].title || "မြန်မာစာတန်းထိုး ကာတွန်း",
+            videoUrl,
+            thumbUrl
+          };
+        }
+      } else {
+        appData.cartoons.unshift({
+          id: "cart_" + Date.now() + "_" + Math.floor(Math.random() * 100),
+          title: title || "မြန်မာစာတန်းထိုး ကာတွန်း",
+          videoUrl,
+          thumbUrl
+        });
+      }
+
+      await saveData(false);
+      closeCartoonEditorModal();
+      renderCartoonSwipeSection();
+    }
+
+    async function deleteCartoonItem(cartoonId) {
+      const item = (appData.cartoons || []).find(c => c.id === cartoonId);
+      if (!item) return;
+      if (!confirm(`"${item.title || "ဒီကာတွန်း"}" ကို ဖျက်မှာ သေချာပါသလား?`)) return;
+      appData.cartoons = (appData.cartoons || []).filter(c => c.id !== cartoonId);
+      await saveData(false);
+      renderCartoonSwipeSection();
+    }
+
+    function playCartoonItem(cartoonId) {
+      const item = (appData.cartoons || []).find(c => c.id === cartoonId);
+      if (!item) return;
+
+      const cleanVid = normalizeInputUrl(item.videoUrl || "");
+      if (!cleanVid) {
+        openCartoonEditorModal(cartoonId);
+        return;
+      }
+
+      const parsed = parseVideoLink(cleanVid);
+      const modal = document.getElementById("cartoonPlayerModal");
+      const titleEl = document.getElementById("cartoonPlayerTitle");
+      const bodyEl = document.getElementById("cartoonPlayerBody");
+      if (!modal || !bodyEl) return;
+
+      if (titleEl) titleEl.textContent = item.title || "🎬 မြန်မာစာတန်းထိုး ကာတွန်း";
+
+      let playerHtml = "";
+      if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
+        playerHtml = `<div class="media-frame" style="margin-top:0;"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>`;
+      } else if (parsed && parsed.kind === "video_url") {
+        playerHtml = `<div class="media-frame" style="margin-top:0;"><video src="${esc(parsed.embedUrl)}" controls autoplay playsinline preload="metadata"></video></div>`;
+      } else {
+        playerHtml = `<p class="muted" style="margin-bottom:8px;">ဒီ Link ကို တိုက်ရိုက် ဖွင့်ကြည့်နိုင်ပါသည်:</p>`;
+      }
+
+      const openDirectBtn = (!parsed || parsed.kind !== "youtube")
+        ? `<button class="btn-primary btn-sm" onclick="openExternalUrlSafe('${esc(cleanVid)}')">🔗 တိုက်ရိုက်ဖွင့်ရန်</button>`
+        : "";
+
+      bodyEl.innerHTML = `
+        ${playerHtml}
+        <div class="row-wrap" style="margin-top: 10px; justify-content: flex-end;">
+          ${openDirectBtn}
+          <button class="btn-sm" onclick="closeCartoonPlayerModal(); openCartoonEditorModal('${esc(item.id)}')">✏️ Link ပြင်ရန်</button>
+          <button class="btn-sm" onclick="closeCartoonPlayerModal()">ပိတ်မယ်</button>
+        </div>
+      `;
+
+      modal.classList.add("open");
+    }
+
+    function closeCartoonPlayerModal() {
+      const modal = document.getElementById("cartoonPlayerModal");
+      const bodyEl = document.getElementById("cartoonPlayerBody");
+      if (bodyEl) bodyEl.innerHTML = "";
+      if (modal) modal.classList.remove("open");
+    }
+
     async function hashSecret(str) {
       const enc = new TextEncoder().encode(String(str || "").trim());
       const buf = await crypto.subtle.digest("SHA-256", enc);
@@ -1379,12 +1723,80 @@
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
+    let recordedVoiceDraft = null;
 
     let activeSpeechRec = null;
     let activeSpeechBtnId = null;
 
     function getSpeechRecognitionCtor() {
       return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    }
+
+    async function renderVoicePermissionStatus() {
+      const badge = document.getElementById("voicePermBadge");
+      const statusText = document.getElementById("voicePermStatusText");
+      const hasMicApi = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      const hasSpeechApi = Boolean(getSpeechRecognitionCtor());
+
+      let micState = hasMicApi ? "prompt" : "unsupported";
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const perm = await navigator.permissions.query({ name: "microphone" });
+          if (perm && perm.state) micState = perm.state;
+        } catch (_) {}
+      }
+
+      if (badge) {
+        if (micState === "granted") {
+          badge.textContent = "Mic: Granted";
+          badge.className = "badge owner";
+        } else if (micState === "denied") {
+          badge.textContent = "Mic: Denied";
+          badge.className = "badge warn";
+        } else if (!hasMicApi) {
+          badge.textContent = "Mic: Unavailable";
+          badge.className = "badge warn";
+        } else {
+          badge.textContent = "Mic: Ready";
+          badge.className = "badge";
+        }
+      }
+
+      if (statusText) {
+        statusText.textContent = `Recorder: ${hasMicApi ? micState : "မရပါ"} • Voice-to-Text: ${hasSpeechApi ? "ရရှိသည်" : "Keyboard Mic သုံးနိုင်သည်"}`;
+      }
+    }
+
+    async function checkAndRequestVoicePermissions(showAlertIfDone = false) {
+      const messages = [];
+      let micGranted = false;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        messages.push("• Microphone API မရပါ (HTTPS သို့မဟုတ် App Permission ဖွင့်ပါ)။");
+      } else {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+          micGranted = true;
+          messages.push("• Microphone Permission: ရရှိပါပြီ (✓)");
+        } catch (err) {
+          messages.push(`• Microphone Permission မရပါ: ${err.message}`);
+        }
+      }
+
+      const SpeechCtor = getSpeechRecognitionCtor();
+      if (SpeechCtor) {
+        messages.push("• Voice-to-Text (Speech Recognition): အသင့်ရှိပါပြီ (✓)");
+      } else {
+        messages.push("• Voice-to-Text: Browser/WebView တွင် မပါဝင်ပါ (ဖုန်း Keyboard မှ 🎤 ကိုလည်း သုံးနိုင်ပါသည်)။");
+      }
+
+      await renderVoicePermissionStatus();
+
+      if (showAlertIfDone || !micGranted) {
+        alert("Voice Permissions စစ်ဆေးချက်:\n" + messages.join("\n"));
+      }
+      return micGranted;
     }
 
     function stopVoiceDictation() {
@@ -1399,7 +1811,7 @@
       }
     }
 
-    function toggleVoiceDictation(targetInputId, btnId) {
+    async function toggleVoiceDictation(targetInputId, btnId) {
       const SpeechCtor = getSpeechRecognitionCtor();
       if (!SpeechCtor) {
         alert("ဒီ Browser/WebView မှာ Voice-to-Text မရပါ။ Keyboard ပေါ်ရှိ Microphone (🎤) ခလုတ်ကိုလည်း အသုံးပြုနိုင်ပါသည်။");
@@ -1412,6 +1824,17 @@
       }
 
       stopVoiceDictation();
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const preStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          preStream.getTracks().forEach(t => t.stop());
+          await renderVoicePermissionStatus();
+        } catch (permErr) {
+          alert("Voice စာရိုက်ရန် Microphone Permission လိုအပ်ပါသည်: " + permErr.message);
+          return;
+        }
+      }
 
       const inputEl = document.getElementById(targetInputId);
       const btnEl = document.getElementById(btnId);
@@ -1462,20 +1885,65 @@
       }
     }
 
-    function sendTranscriptToChat() {
+    function getSelectedVoiceTarget() {
+      const sel = document.getElementById("voiceFriendSelect");
+      const targetId = sel ? sel.value : "ALL_GROUP";
+      const targetName = sel && sel.selectedOptions[0]
+        ? (sel.selectedOptions[0].dataset.name || sel.selectedOptions[0].textContent.trim())
+        : "အားလုံး / My School Group";
+      return { targetId: targetId || "ALL_GROUP", targetName };
+    }
+
+    async function deliverTextToSelectedTarget(text, sourceLabel = "Voice-to-Text") {
+      const cleanText = String(text || "").trim();
+      if (!cleanText) return false;
+
+      const { targetId, targetName } = getSelectedVoiceTarget();
+      const senderName = appData.profile.name || appData.userId;
+      const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      if (targetId && targetId !== "ALL_GROUP") {
+        appData.directMessages = appData.directMessages || {};
+        appData.directMessages[targetId] = appData.directMessages[targetId] || [];
+        appData.directMessages[targetId].push({
+          id: "dm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          sender: senderName,
+          senderId: appData.userId,
+          text: cleanText,
+          time: nowTime
+        });
+        addNotification(`${senderName} က ${targetName} ဆီ ${sourceLabel} ပို့လိုက်ပါသည်။`);
+        await saveData(true);
+        openDmModal(targetId, targetName);
+        return true;
+      }
+
+      appData.chats.push({
+        id: "ch_" + Date.now(),
+        sender: senderName,
+        senderId: appData.userId,
+        text: cleanText,
+        mediaType: "none",
+        mediaUrl: "",
+        time: nowTime
+      });
+      addNotification(`${senderName}: ${cleanText}`);
+      await saveData(true);
+      openPage("chat");
+      renderFriendsAndChat();
+      return true;
+    }
+
+    async function sendTranscriptToChat() {
+      stopVoiceDictation();
       const inp = document.getElementById("liveVoiceTranscriptInput");
-      const chatInp = document.getElementById("chatTextInput");
       if (!inp) return;
       const txt = inp.value.trim();
       if (!txt) {
         alert("အသံမှ စာပြောင်းထားသော စာသား မရှိသေးပါ။");
         return;
       }
-      if (chatInp) {
-        chatInp.value = chatInp.value.trim() ? `${chatInp.value.trim()} ${txt}` : txt;
-      }
-      openPage("chat");
-      sendChatMessage();
+      await deliverTextToSelectedTarget(txt, "Voice စာ");
       inp.value = "";
     }
 
@@ -2065,6 +2533,9 @@
         if (!appData.directMessages || typeof appData.directMessages !== "object") {
           appData.directMessages = {};
         }
+        if (!Array.isArray(appData.cartoons) || !appData.cartoons.length) {
+          appData.cartoons = structuredClone(defaultCartoonSlots);
+        }
 
         if (!appData.userId) {
           appData.userId = generateUserId();
@@ -2085,7 +2556,6 @@
     async function saveData(syncCloud = true) {
       try {
         await idbPut(STORE_META, "main_state", appData);
-        await updateDbStats();
         if (syncCloud) {
           const bundle = buildSharedBundle();
           if (getCleanFirebaseBaseUrl()) {
@@ -2155,6 +2625,7 @@
         btn.classList.toggle("active", btn.dataset.cat === cat);
       });
       openPage("feed");
+      renderCartoonSwipeSection();
       renderPosts();
     }
 
@@ -2487,18 +2958,6 @@
       await renderEverything();
     }
 
-    async function toggleFeaturedReaction(type) {
-      if (type === "like") {
-        appData.featuredLikes = Math.max(0, Number(appData.featuredLikes || 0) + 1);
-        appData.featuredLiked = true;
-      } else {
-        appData.featuredHearts = Math.max(0, Number(appData.featuredHearts || 0) + 1);
-        appData.featuredHearted = true;
-      }
-      await saveData(false);
-      renderHeaderAndStatus();
-    }
-
     async function togglePostReaction(postId, type) {
       const p = appData.posts.find(item => item.id === postId);
       if (!p) return;
@@ -2809,6 +3268,7 @@
           video: { facingMode: liveFacingMode },
           audio: true
         });
+        await renderVoicePermissionStatus();
         const vid = document.getElementById("liveVideoEl");
         vid.srcObject = camStream;
         alert(`Camera (${liveFacingMode === "environment" ? "နောက်ကင်မရာ" : "ရှေ့ကင်မရာ"}) ဖွင့်ပြီးပါပြီ။`);
@@ -2880,14 +3340,118 @@
       }
     }
 
+    function updateVoiceDraftUi() {
+      const box = document.getElementById("voiceDraftBox");
+      const audioEl = document.getElementById("voiceDraftAudio");
+      const labelEl = document.getElementById("voiceDraftLabel");
+      const sendBtn = document.getElementById("sendVoiceNowBtn");
+      if (sendBtn) sendBtn.disabled = !recordedVoiceDraft;
+
+      if (!box || !audioEl) return;
+      if (!recordedVoiceDraft) {
+        box.style.display = "none";
+        audioEl.removeAttribute("src");
+        return;
+      }
+      box.style.display = "block";
+      audioEl.src = recordedVoiceDraft.audioUrl;
+      if (labelEl) {
+        labelEl.textContent = `အသံသွင်းပြီး (${recordedVoiceDraft.toName || "Group"}) — ပို့ရန် အသင့်ရှိသည်`;
+      }
+    }
+
+    function discardVoiceDraft() {
+      recordedVoiceDraft = null;
+      updateVoiceDraftUi();
+    }
+
+    async function sendRecordedVoiceNow(draftOverride = null) {
+      const draft = draftOverride || recordedVoiceDraft;
+      if (!draft || !draft.audioUrl) {
+        alert("ပို့ရန် အသံသွင်းထားသော Voice မရှိသေးပါ။");
+        return;
+      }
+
+      const sendBtn = document.getElementById("sendVoiceNowBtn");
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "ပို့နေသည်...";
+      }
+
+      try {
+        const { targetId, targetName } = getSelectedVoiceTarget();
+        const finalTargetId = draft.toId || targetId;
+        const finalTargetName = draft.toName || targetName;
+        const senderName = appData.profile.name || appData.userId;
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        let cloudAudioUrl = "";
+        if (draft.file) {
+          try {
+            cloudAudioUrl = await uploadToCloudinary(draft.file);
+          } catch (_) {}
+        }
+
+        const playableUrl = cloudAudioUrl || draft.audioUrl;
+
+        appData.voices = appData.voices || [];
+        appData.voices.unshift({
+          id: "v_" + Date.now(),
+          sender: senderName,
+          toId: finalTargetId,
+          toName: finalTargetName,
+          audioUrl: playableUrl,
+          time: nowTime
+        });
+
+        if (finalTargetId && finalTargetId !== "ALL_GROUP") {
+          appData.directMessages = appData.directMessages || {};
+          appData.directMessages[finalTargetId] = appData.directMessages[finalTargetId] || [];
+          appData.directMessages[finalTargetId].push({
+            id: "dm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            sender: senderName,
+            senderId: appData.userId,
+            text: `🎤 Voice Message (${finalTargetName})`,
+            audioUrl: playableUrl,
+            time: nowTime
+          });
+          addNotification(`${senderName} က ${finalTargetName} ဆီ Voice Message ပို့လိုက်ပါသည်။`);
+          await saveData(true);
+          recordedVoiceDraft = null;
+          updateVoiceDraftUi();
+          renderVoices();
+          openDmModal(finalTargetId, finalTargetName);
+          return;
+        }
+
+        appData.chats.push({
+          id: "ch_" + Date.now(),
+          sender: senderName,
+          senderId: appData.userId,
+          text: "🎤 Voice Message",
+          mediaType: "audio",
+          mediaUrl: playableUrl,
+          time: nowTime
+        });
+        addNotification(`${senderName} က Voice Message ပို့လိုက်ပါသည်။`);
+        await saveData(true);
+        recordedVoiceDraft = null;
+        updateVoiceDraftUi();
+        renderVoices();
+        renderFriendsAndChat();
+        openPage("chat");
+      } finally {
+        if (sendBtn) {
+          sendBtn.textContent = "📤 Voice ပို့မယ်";
+          sendBtn.disabled = !recordedVoiceDraft;
+        }
+      }
+    }
+
     async function toggleVoiceRecord() {
       const btn = document.getElementById("recBtn");
       const statusEl = document.getElementById("recStatus");
-      const sel = document.getElementById("voiceFriendSelect");
-      const targetId = sel ? sel.value : "ALL_GROUP";
-      const targetName = sel && sel.selectedOptions[0]
-        ? (sel.selectedOptions[0].dataset.name || sel.selectedOptions[0].textContent.trim())
-        : "အားလုံး / Group";
+      const { targetId, targetName } = getSelectedVoiceTarget();
 
       if (!isRecording) {
         try {
@@ -2896,6 +3460,7 @@
             return;
           }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          await renderVoicePermissionStatus();
           audioChunks = [];
           mediaRecorder = new MediaRecorder(stream);
           mediaRecorder.ondataavailable = (ev) => {
@@ -2903,28 +3468,32 @@
           };
           mediaRecorder.onstop = async () => {
             stream.getTracks().forEach(t => t.stop());
-            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const mimeType = mediaRecorder.mimeType || "audio/webm";
+            const blob = new Blob(audioChunks, { type: mimeType });
+            const fileExt = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
+            const voiceFile = new File([blob], `voice_${Date.now()}.${fileExt}`, { type: mimeType });
             const reader = new FileReader();
             reader.onload = async () => {
-              appData.voices = appData.voices || [];
-              appData.voices.unshift({
-                id: "v_" + Date.now(),
+              const draft = {
                 sender: appData.profile.name || appData.userId,
                 toId: targetId,
                 toName: targetName,
                 audioUrl: reader.result,
+                file: voiceFile,
                 time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-              });
-              await saveData(false);
-              renderVoices();
+              };
+              recordedVoiceDraft = draft;
+              updateVoiceDraftUi();
+              await sendRecordedVoiceNow(draft);
             };
             reader.readAsDataURL(blob);
           };
           mediaRecorder.start();
           isRecording = true;
-          btn.textContent = "⏹ ရပ်မယ်";
+          btn.textContent = "⏹ ရပ်ပြီး ပို့မယ်";
           statusEl.textContent = `အသံသွင်းနေသည် (${targetName})...`;
         } catch (e) {
+          await renderVoicePermissionStatus();
           alert(
             "Microphone အသုံးပြုခွင့် မရပါ: " + e.message +
             "\n(HTTPS မဟုတ်ခြင်း သို့မဟုတ် Microphone Permission ပိတ်ထားခြင်း ဖြစ်နိုင်ပါသည်)"
@@ -2933,10 +3502,15 @@
       } else {
         isRecording = false;
         btn.textContent = "🎤 အသံသွင်းမယ်";
-        statusEl.textContent = "အသင့်ရှိသည်";
+        statusEl.textContent = "ပို့နေသည်...";
         if (mediaRecorder && mediaRecorder.state !== "inactive") {
           mediaRecorder.stop();
         }
+        setTimeout(() => {
+          if (statusEl && statusEl.textContent === "ပို့နေသည်...") {
+            statusEl.textContent = "အသင့်ရှိသည်";
+          }
+        }, 1200);
       }
     }
 
@@ -2949,6 +3523,7 @@
 
     function renderVoices() {
       renderVoiceFriendOptions();
+      updateVoiceDraftUi();
       const box = document.getElementById("voiceList");
       if (!box) return;
       if (!appData.voices || !appData.voices.length) {
@@ -3076,11 +3651,15 @@
                <button class="btn-warn btn-sm" style="padding:2px 7px; font-size:11px;" onclick="deleteDirectMessage('${msgId}', ${idx})">🗑 Delete</button>
              </div>`
           : "";
+        const audioHtml = m.audioUrl
+          ? `<audio controls src="${esc(m.audioUrl)}" style="width: 100%; margin-top: 6px;"></audio>`
+          : "";
 
         return `
           <div class="dm-msg-row ${alignClass}">
             <div class="muted"><strong>${esc(m.sender || (isMine ? "You" : activeDmTarget.name))}</strong> • ${esc(m.time || "")}${m.edited ? " <em>(ပြင်ဆင်ထားသည်)</em>" : ""}</div>
             <div style="margin-top: 3px; white-space: pre-line;">${esc(m.text)}</div>
+            ${audioHtml}
             ${actionsHtml}
           </div>
         `;
@@ -3279,6 +3858,8 @@
               mediaHtml = `<img src="${esc(mediaSrc)}" class="chat-media-preview" alt="Chat image" onclick="openImageLightbox(this.src)" />`;
             } else if (mediaSrc && c.mediaType === "video") {
               mediaHtml = `<video src="${esc(mediaSrc)}" class="chat-media-preview" controls playsinline preload="metadata"></video>`;
+            } else if (mediaSrc && c.mediaType === "audio") {
+              mediaHtml = `<audio controls src="${esc(mediaSrc)}" style="width: 100%; max-width: 280px; margin-top: 6px;"></audio>`;
             }
 
             return `
@@ -3400,6 +3981,7 @@
           results.push("Camera/Mic: check app settings");
         }
       }
+      await renderVoicePermissionStatus();
       alert("Permissions စစ်ဆေးမှု:\n" + (results.join("\n") || "Media/Storage ကို (+) ခလုတ်မှ ရွေးချယ်နိုင်ပါသည်။"));
     }
 
@@ -3510,56 +4092,11 @@
       alert("Owner Password အသစ် ပြောင်းလဲပြီးပါပြီ!");
     }
 
-    async function updateDbStats() {
-      const el = document.getElementById("dbStatsText");
-      if (!el) return;
-      const mediaKeys = await idbGetAllMediaKeys().catch(() => []);
-      el.textContent = `Version: v${APP_VERSION} | Public Posts: ${(appData.posts || []).length} | Pending: ${(appData.pendingPosts || []).length} | Chats: ${(appData.chats || []).length} | Media: ${mediaKeys.length}`;
-    }
-
-    async function exportDatabaseFile() {
-      const payload = { ...appData, appVersion: APP_VERSION, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `my-school-v${APP_VERSION}-backup.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    async function importDatabaseFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON");
-        appData = {
-          ...structuredClone(initialData),
-          ...parsed,
-          appVersion: APP_VERSION,
-          cloud: { ...initialData.cloud, ...(parsed.cloud || {}) },
-          profile: { ...initialData.profile, ...(parsed.profile || {}) }
-        };
-        if (!appData.userId) appData.userId = generateUserId();
-        await saveData(false);
-        await renderEverything();
-        alert("Backup ပြန်သွင်းပြီးပါပြီ!");
-      } catch (e) {
-        alert("Backup ဖိုင် ဖတ်မရပါ: " + e.message);
-      } finally {
-        event.target.value = "";
-      }
-    }
-
     function renderHeaderAndStatus() {
       renderNotifBadge();
 
       const verBadge = document.getElementById("appVersionBadge");
       if (verBadge) verBadge.textContent = `v${APP_VERSION}`;
-      const setVerBadge = document.getElementById("settingsVersionBadge");
-      if (setVerBadge) setVerBadge.textContent = `Version ${APP_VERSION}`;
 
       const pendingCount = (appData.pendingPosts || []).length;
       const roleBadge = document.getElementById("roleBadge");
@@ -3579,16 +4116,6 @@
         cloudBadge.textContent = hasCloud ? "Cloud Connected" : "Local Only";
         cloudBadge.className = hasCloud ? "badge owner" : "badge warn";
       }
-
-      const topLikeCount = document.getElementById("topLikeCount");
-      const topHeartCount = document.getElementById("topHeartCount");
-      if (topLikeCount) topLikeCount.textContent = String(appData.featuredLikes || 0);
-      if (topHeartCount) topHeartCount.textContent = String(appData.featuredHearts || 0);
-
-      const topLikeBtn = document.getElementById("topLikeBtn");
-      const topHeartBtn = document.getElementById("topHeartBtn");
-      if (topLikeBtn) topLikeBtn.classList.toggle("btn-primary", Boolean(appData.featuredLiked));
-      if (topHeartBtn) topHeartBtn.classList.toggle("liked", Boolean(appData.featuredHearted));
 
       const liveTag = document.getElementById("liveStatusTag");
       if (liveTag) {
@@ -3668,10 +4195,11 @@
       renderHeaderAndStatus();
       renderTopActiveStrip();
       renderSettingsInputs();
+      renderCartoonSwipeSection();
       renderCheckItems();
       renderFriendsAndChat();
       renderVoices();
-      await updateDbStats();
+      await renderVoicePermissionStatus();
       await renderPosts();
     }
 
