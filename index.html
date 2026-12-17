@@ -249,81 +249,6 @@
       margin-bottom: 14px;
     }
 
-    /* Cartoon Horizontal Swipe Shelf */
-    .cartoon-shelf-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .cartoon-swipe-track {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      padding: 10px 2px 6px;
-      scrollbar-width: none;
-    }
-    .cartoon-swipe-track::-webkit-scrollbar { display: none; }
-
-    .cartoon-item-card {
-      flex: 0 0 185px;
-      scroll-snap-align: start;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .cartoon-thumb-box {
-      width: 100%;
-      height: 112px;
-      border-radius: 9px;
-      background: #0b0f17;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      cursor: pointer;
-    }
-
-    .cartoon-thumb-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .cartoon-sub-badge {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: rgba(47, 129, 247, 0.92);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .cartoon-title-txt {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--text);
-    }
-
     .pending-card {
       background: var(--surface);
       border: 1px solid rgba(210, 153, 34, 0.5);
@@ -609,7 +534,6 @@
   <input id="galleryFileInput" type="file" accept="image/*,video/*" style="display:none;" onchange="onGalleryFilePicked(event)" />
   <input id="postCameraInput" type="file" accept="image/*,video/*" capture="environment" style="display:none;" onchange="onGalleryFilePicked(event)" />
   <input id="chatCameraInput" type="file" accept="image/*,video/*" capture="environment" style="display:none;" onchange="onChatCameraPicked(event)" />
-  <input id="cartoonThumbFileInput" type="file" accept="image/*" style="display:none;" onchange="onCartoonThumbPicked(event)" />
 
   <header class="top-header">
     <div class="brand-bar">
@@ -628,7 +552,6 @@
 
     <nav class="cat-menu" id="categoryMenu">
       <button class="cat-btn active" data-cat="All" onclick="selectCategory('All')">အားလုံး</button>
-      <button class="cat-btn" data-cat="ကာတွန်း" onclick="selectCategory('ကာတွန်း')">ကာတွန်း</button>
       <button class="cat-btn" data-cat="မူကြို" onclick="selectCategory('မူကြို')">မူကြို</button>
       <button class="cat-btn" data-cat="ကျူရှင်" onclick="selectCategory('ကျူရှင်')">ကျူရှင်</button>
       <button class="cat-btn" data-cat="စာပေ" onclick="selectCategory('စာပေ')">စာပေ</button>
@@ -648,17 +571,6 @@
     <section id="page-feed" class="page active">
       <div id="ownerPendingSection" style="display:none;"></div>
       <div id="myPendingNoticeBox"></div>
-
-      <div id="cartoonSwipeSection" class="cartoon-shelf-card">
-        <div class="row">
-          <div>
-            <strong style="font-size: 15px;">🎬 ကာတွန်း — မြန်မာစာတန်းထိုး (Free)</strong>
-            <div class="muted" style="margin-top: 2px;">ဘယ်-ညာ လက်နဲ့ ပွတ်ဆွဲရွေးချယ်ပြီး နှိပ်ကြည့်နိုင်ပါသည်</div>
-          </div>
-          <button class="btn-primary btn-sm" onclick="openCartoonEditorModal()">+ ကာတွန်းထည့်</button>
-        </div>
-        <div id="cartoonSwipeTrack" class="cartoon-swipe-track"></div>
-      </div>
 
       <div class="card" style="padding: 10px 12px; margin-bottom: 12px;">
         <div class="row">
@@ -714,7 +626,7 @@
           <span id="voicePermBadge" class="badge">Mic: စစ်ဆေးနေသည်</span>
         </div>
         <p class="muted" style="margin-top: 4px;">
-          Friend သို့မဟုတ် Group ရွေးချယ်ပြီး Voice Message / Voice-to-Text ကို တိုက်ရိုက်ပို့နိုင်ပါသည်
+          Friend သို့မဟုတ် Group ရွေးချယ်ပြီး Voice Message / Voice-to-Text ကို တိုက်ရိုက်ပို့နိုင်ပါသည်[span_7](start_span)[span_7](end_span)
         </p>
 
         <div class="row-wrap" style="margin-top: 8px;">
@@ -913,44 +825,6 @@
     </section>
   </main>
 
-  <div id="cartoonEditorModal" class="modal-bg">
-    <div class="modal-card">
-      <div class="row">
-        <h3 style="font-size: 16px;" id="cartoonEditorTitle">🎬 မြန်မာစာတန်းထိုး ကာတွန်း ထည့်/ပြင်ရန်</h3>
-        <button class="btn-sm" onclick="closeCartoonEditorModal()">✕</button>
-      </div>
-      <div style="margin-top: 12px;">
-        <label class="muted">ကာတွန်း ခေါင်းစဉ်</label>
-        <input id="cartoonTitleInput" type="text" placeholder="ဥပမာ - ကာတွန်းကား (၁) - မြန်မာစာတန်းထိုး" style="margin-top: 4px;" />
-      </div>
-      <div style="margin-top: 12px;">
-        <label class="muted">ကာတွန်း ဗီဒီယို Link (YouTube / Google Drive / MP4)</label>
-        <input id="cartoonVideoInput" type="text" placeholder="https://youtu.be/... သို့မဟုတ် https://drive.google.com/..." style="margin-top: 4px;" />
-      </div>
-      <div style="margin-top: 12px;">
-        <label class="muted">ကာတွန်းကားပုံ (Image URL သို့မဟုတ် ဖုန်းထဲမှ ရွေးရန်)</label>
-        <div class="row" style="margin-top: 4px;">
-          <input id="cartoonThumbInput" type="text" placeholder="ပုံ Link (သို့မဟုတ် ပုံရွေးမယ် နှိပ်ပါ)" />
-          <button class="btn-sm" onclick="triggerCartoonThumbPick()">🖼 ပုံရွေးမယ်</button>
-        </div>
-      </div>
-      <div class="row" style="margin-top: 14px;">
-        <button class="btn-sm" onclick="closeCartoonEditorModal()">မလုပ်တော့ပါ</button>
-        <button class="btn-ok btn-sm" onclick="saveCartoonItem()">သိမ်းမယ်</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="cartoonPlayerModal" class="modal-bg">
-    <div class="modal-card">
-      <div class="row">
-        <h3 style="font-size: 15px;" id="cartoonPlayerTitle">🎬 ကာတွန်း ကြည့်ရှုရန်</h3>
-        <button class="btn-sm" onclick="closeCartoonPlayerModal()">✕</button>
-      </div>
-      <div id="cartoonPlayerBody" style="margin-top: 10px;"></div>
-    </div>
-  </div>
-
   <div id="uploadModal" class="modal-bg">
     <div class="modal-card">
       <div class="row">
@@ -965,7 +839,6 @@
       <div style="margin-top: 12px;">
         <label class="muted">ကဏ္ဍ ရွေးချယ်ပါ</label>
         <select id="postCategorySelect" style="margin-top: 4px;">
-          <option value="ကာတွန်း">ကာတွန်း</option>
           <option value="မူကြို">မူကြို</option>
           <option value="ကျူရှင်">ကျူရှင်</option>
           <option value="စာပေ">စာပေ</option>
@@ -987,7 +860,7 @@
 
       <div style="margin-top: 12px;">
         <label class="muted">ခေါင်းစဉ် (Topic Title)</label>
-        <input id="postTopicInput" type="text" list="existingTopicsList" placeholder="ဥပမာ - မြန်မာစာတန်းထိုး ကာတွန်း (၁)" style="margin-top: 4px;" />
+        <input id="postTopicInput" type="text" list="existingTopicsList" placeholder="ဥပမာ - အင်္ဂလိပ်စာ သင်ခန်းစာ (၁)" style="margin-top: 4px;" />
         <datalist id="existingTopicsList"></datalist>
       </div>
 
@@ -1014,7 +887,7 @@
           <label class="muted">အသေးစိတ် စာသား (Description)</label>
           <button id="postVoiceBtn" class="btn-sm" onclick="toggleVoiceDictation('postDescInput', 'postVoiceBtn')">🎙 Voice စာရိုက်မယ်</button>
         </div>
-        <textarea id="postDescInput" rows="3" placeholder="သင်ခန်းစာ / ကာတွန်း အကြောင်းအရာ အသေးစိတ် ရေးပါ သို့မဟုတ် 🎙 Voice နှိပ်ပါ..." style="margin-top: 4px;"></textarea>
+        <textarea id="postDescInput" rows="3" placeholder="သင်ခန်းစာ အကြောင်းအရာ အသေးစိတ် ရေးပါ သို့မဟုတ် 🎙 Voice နှိပ်ပါ..." style="margin-top: 4px;"></textarea>
       </div>
 
       <div class="row" style="margin-top: 14px;">
@@ -1130,7 +1003,6 @@
     const imageBlobUrlCache = new Map();
     let cloudPollTimer = null;
     let activeDmTarget = null;
-    let editingCartoonId = null;
 
     function esc(str) {
       return String(str || "")
@@ -1335,6 +1207,16 @@
       });
     }
 
+    async function idbGetAllMediaKeys() {
+      const db = await openIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_MEDIA, "readonly");
+        const req = tx.objectStore(STORE_MEDIA).getAllKeys();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
     async function getMediaObjectUrl(mediaId, fallbackDataUrl = "") {
       if (mediaId) {
         if (objectUrlCache.has(mediaId)) return objectUrlCache.get(mediaId);
@@ -1417,27 +1299,6 @@
       return resourceType === "image" ? optimizeFastImageUrl(rawUrl) : optimizeFastVideoUrl(rawUrl);
     }
 
-    const defaultCartoonSlots = [
-      {
-        id: "cart_slot_1",
-        title: "ကာတွန်းကား (၁) — မြန်မာစာတန်းထိုး",
-        thumbUrl: "",
-        videoUrl: ""
-      },
-      {
-        id: "cart_slot_2",
-        title: "ကာတွန်းကား (၂) — မြန်မာစာတန်းထိုး",
-        thumbUrl: "",
-        videoUrl: ""
-      },
-      {
-        id: "cart_slot_3",
-        title: "ကာတွန်းကား (၃) — မြန်မာစာတန်းထိုး",
-        thumbUrl: "",
-        videoUrl: ""
-      }
-    ];
-
     const initialData = {
       appVersion: APP_VERSION,
       theme: "dark",
@@ -1458,7 +1319,6 @@
       friendRequests: [],
       presenceMap: {},
       directMessages: {},
-      cartoons: structuredClone(defaultCartoonSlots),
       checkItems: [
         { id: "chk_1", text: "သင်ခန်းစာ စစ်ဆေးရန် (ဖိနှိပ်ပါက Deleted ဖြစ်မည်)", checked: false, deleted: false, edited: false }
       ],
@@ -1468,7 +1328,7 @@
       profile: {
         name: "My School Member",
         phone: "",
-        bio: "ကာတွန်း၊ မူကြို၊ ကျူရှင်၊ စာပေ၊ ဂီတ၊ ပန်းချီ၊ ရုပ်ရှင်၊ သီချင်း"
+        bio: "မူကြို၊ ကျူရှင်၊ စာပေ၊ ဂီတ၊ ပန်းချီ၊ ရုပ်ရှင်၊ သီချင်း"
       },
       featuredLikes: 0,
       featuredHearts: 0,
@@ -1507,204 +1367,6 @@
       ],
       voices: []
     };
-
-    function renderCartoonSwipeSection() {
-      const section = document.getElementById("cartoonSwipeSection");
-      const track = document.getElementById("cartoonSwipeTrack");
-      if (!section || !track) return;
-
-      if (activeCategory !== "All" && activeCategory !== "ကာတွန်း") {
-        section.style.display = "none";
-        return;
-      }
-      section.style.display = "block";
-
-      const list = Array.isArray(appData.cartoons) && appData.cartoons.length
-        ? appData.cartoons
-        : defaultCartoonSlots;
-
-      track.innerHTML = list.map(item => {
-        const safeId = esc(item.id);
-        const title = esc(item.title || "မြန်မာစာတန်းထိုး ကာတွန်း");
-        const cleanThumb = optimizeFastImageUrl(item.thumbUrl || "");
-        const hasVideo = Boolean(normalizeInputUrl(item.videoUrl || ""));
-
-        const thumbInner = cleanThumb
-          ? `<img src="${esc(cleanThumb)}" alt="${title}" loading="lazy" />`
-          : `<div style="font-size:28px;">🎬</div>
-             <div class="muted" style="font-size:11px; margin-top:4px;">ကာတွန်းပုံ / Link</div>`;
-
-        return `
-          <div class="cartoon-item-card">
-            <div>
-              <div class="cartoon-thumb-box" onclick="playCartoonItem('${safeId}')">
-                <span class="cartoon-sub-badge">မြန်မာစာတန်းထိုး</span>
-                ${thumbInner}
-              </div>
-              <div class="cartoon-title-txt" style="margin-top: 7px;">${title}</div>
-              <div class="muted" style="font-size: 11px; margin-top: 2px;">
-                ${hasVideo ? "✓ ဗီဒီယို Link ထည့်ပြီး" : "Link ထည့်ရန် အသင့်ရှိသည်"}
-              </div>
-            </div>
-            <div class="row-wrap" style="gap: 5px;">
-              <button class="btn-primary btn-sm" style="flex:1; padding:4px 6px; font-size:11px;" onclick="playCartoonItem('${safeId}')">▶ ကြည့်မယ်</button>
-              <button class="btn-sm" style="padding:4px 6px; font-size:11px;" onclick="openCartoonEditorModal('${safeId}')">✏️</button>
-              <button class="btn-warn btn-sm" style="padding:4px 6px; font-size:11px;" onclick="deleteCartoonItem('${safeId}')">🗑</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openCartoonEditorModal(cartoonId = null) {
-      editingCartoonId = cartoonId || null;
-      const modal = document.getElementById("cartoonEditorModal");
-      const titleEl = document.getElementById("cartoonEditorTitle");
-      const nameInp = document.getElementById("cartoonTitleInput");
-      const vidInp = document.getElementById("cartoonVideoInput");
-      const thumbInp = document.getElementById("cartoonThumbInput");
-
-      if (editingCartoonId) {
-        const found = (appData.cartoons || []).find(c => c.id === editingCartoonId);
-        if (titleEl) titleEl.textContent = "✏️ မြန်မာစာတန်းထိုး ကာတွန်း ပြင်ရန်";
-        if (nameInp) nameInp.value = found?.title || "";
-        if (vidInp) vidInp.value = found?.videoUrl || "";
-        if (thumbInp) thumbInp.value = found?.thumbUrl || "";
-      } else {
-        if (titleEl) titleEl.textContent = "🎬 မြန်မာစာတန်းထိုး ကာတွန်း အသစ်ထည့်ရန်";
-        if (nameInp) nameInp.value = "";
-        if (vidInp) vidInp.value = "";
-        if (thumbInp) thumbInp.value = "";
-      }
-
-      if (modal) modal.classList.add("open");
-    }
-
-    function closeCartoonEditorModal() {
-      editingCartoonId = null;
-      const modal = document.getElementById("cartoonEditorModal");
-      if (modal) modal.classList.remove("open");
-    }
-
-    function triggerCartoonThumbPick() {
-      const inp = document.getElementById("cartoonThumbFileInput");
-      if (!inp) return;
-      inp.value = "";
-      inp.click();
-    }
-
-    async function onCartoonThumbPicked(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file || !file.type.startsWith("image/")) {
-        alert("ပုံဖိုင် (Image) ကိုသာ ရွေးချယ်ပါ။");
-        return;
-      }
-      const compressed = await compressImageFile(file);
-      const inlineDataUrl = await readFileAsDataUrl(compressed);
-      let finalUrl = inlineDataUrl || URL.createObjectURL(compressed);
-      try {
-        const cloudUrl = await uploadToCloudinary(compressed);
-        if (cloudUrl) finalUrl = cloudUrl;
-      } catch (_) {}
-
-      const thumbInp = document.getElementById("cartoonThumbInput");
-      if (thumbInp) thumbInp.value = finalUrl;
-    }
-
-    async function saveCartoonItem() {
-      const title = (document.getElementById("cartoonTitleInput")?.value || "").trim();
-      const videoUrl = normalizeInputUrl(document.getElementById("cartoonVideoInput")?.value || "");
-      const thumbUrl = normalizeInputUrl(document.getElementById("cartoonThumbInput")?.value || "");
-
-      if (!title && !videoUrl && !thumbUrl) {
-        alert("ကာတွန်း ခေါင်းစဉ်၊ ဗီဒီယို Link သို့မဟုတ် ပုံ တစ်ခုခု ထည့်ပါ။");
-        return;
-      }
-
-      appData.cartoons = Array.isArray(appData.cartoons) ? appData.cartoons : structuredClone(defaultCartoonSlots);
-
-      if (editingCartoonId) {
-        const idx = appData.cartoons.findIndex(c => c.id === editingCartoonId);
-        if (idx !== -1) {
-          appData.cartoons[idx] = {
-            ...appData.cartoons[idx],
-            title: title || appData.cartoons[idx].title || "မြန်မာစာတန်းထိုး ကာတွန်း",
-            videoUrl,
-            thumbUrl
-          };
-        }
-      } else {
-        appData.cartoons.unshift({
-          id: "cart_" + Date.now() + "_" + Math.floor(Math.random() * 100),
-          title: title || "မြန်မာစာတန်းထိုး ကာတွန်း",
-          videoUrl,
-          thumbUrl
-        });
-      }
-
-      await saveData(false);
-      closeCartoonEditorModal();
-      renderCartoonSwipeSection();
-    }
-
-    async function deleteCartoonItem(cartoonId) {
-      const item = (appData.cartoons || []).find(c => c.id === cartoonId);
-      if (!item) return;
-      if (!confirm(`"${item.title || "ဒီကာတွန်း"}" ကို ဖျက်မှာ သေချာပါသလား?`)) return;
-      appData.cartoons = (appData.cartoons || []).filter(c => c.id !== cartoonId);
-      await saveData(false);
-      renderCartoonSwipeSection();
-    }
-
-    function playCartoonItem(cartoonId) {
-      const item = (appData.cartoons || []).find(c => c.id === cartoonId);
-      if (!item) return;
-
-      const cleanVid = normalizeInputUrl(item.videoUrl || "");
-      if (!cleanVid) {
-        openCartoonEditorModal(cartoonId);
-        return;
-      }
-
-      const parsed = parseVideoLink(cleanVid);
-      const modal = document.getElementById("cartoonPlayerModal");
-      const titleEl = document.getElementById("cartoonPlayerTitle");
-      const bodyEl = document.getElementById("cartoonPlayerBody");
-      if (!modal || !bodyEl) return;
-
-      if (titleEl) titleEl.textContent = item.title || "🎬 မြန်မာစာတန်းထိုး ကာတွန်း";
-
-      let playerHtml = "";
-      if (parsed && (parsed.kind === "youtube" || parsed.kind === "gdrive")) {
-        playerHtml = `<div class="media-frame" style="margin-top:0;"><iframe src="${esc(parsed.embedUrl)}" allowfullscreen></iframe></div>`;
-      } else if (parsed && parsed.kind === "video_url") {
-        playerHtml = `<div class="media-frame" style="margin-top:0;"><video src="${esc(parsed.embedUrl)}" controls autoplay playsinline preload="metadata"></video></div>`;
-      } else {
-        playerHtml = `<p class="muted" style="margin-bottom:8px;">ဒီ Link ကို တိုက်ရိုက် ဖွင့်ကြည့်နိုင်ပါသည်:</p>`;
-      }
-
-      const openDirectBtn = (!parsed || parsed.kind !== "youtube")
-        ? `<button class="btn-primary btn-sm" onclick="openExternalUrlSafe('${esc(cleanVid)}')">🔗 တိုက်ရိုက်ဖွင့်ရန်</button>`
-        : "";
-
-      bodyEl.innerHTML = `
-        ${playerHtml}
-        <div class="row-wrap" style="margin-top: 10px; justify-content: flex-end;">
-          ${openDirectBtn}
-          <button class="btn-sm" onclick="closeCartoonPlayerModal(); openCartoonEditorModal('${esc(item.id)}')">✏️ Link ပြင်ရန်</button>
-          <button class="btn-sm" onclick="closeCartoonPlayerModal()">ပိတ်မယ်</button>
-        </div>
-      `;
-
-      modal.classList.add("open");
-    }
-
-    function closeCartoonPlayerModal() {
-      const modal = document.getElementById("cartoonPlayerModal");
-      const bodyEl = document.getElementById("cartoonPlayerBody");
-      if (bodyEl) bodyEl.innerHTML = "";
-      if (modal) modal.classList.remove("open");
-    }
 
     async function hashSecret(str) {
       const enc = new TextEncoder().encode(String(str || "").trim());
@@ -2533,9 +2195,6 @@
         if (!appData.directMessages || typeof appData.directMessages !== "object") {
           appData.directMessages = {};
         }
-        if (!Array.isArray(appData.cartoons) || !appData.cartoons.length) {
-          appData.cartoons = structuredClone(defaultCartoonSlots);
-        }
 
         if (!appData.userId) {
           appData.userId = generateUserId();
@@ -2625,7 +2284,6 @@
         btn.classList.toggle("active", btn.dataset.cat === cat);
       });
       openPage("feed");
-      renderCartoonSwipeSection();
       renderPosts();
     }
 
@@ -4195,7 +3853,6 @@
       renderHeaderAndStatus();
       renderTopActiveStrip();
       renderSettingsInputs();
-      renderCartoonSwipeSection();
       renderCheckItems();
       renderFriendsAndChat();
       renderVoices();
